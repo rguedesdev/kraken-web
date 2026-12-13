@@ -5,25 +5,43 @@
   align-items: center;
   gap: 10px;
   margin: 24px 0 20px;
+  padding: 16px 20px;
+  border: 1px solid rgb(255 255 255 / 7%);
+  border-radius: 14px;
+  background: linear-gradient(135deg, #343b4d, #303342 70%);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 12%);
 }
 
 .volTitle {
   margin: 0;
-  font-size: 22px;
-  font-weight: 600;
-  line-height: 1;
+  color: var(--text-primary);
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1.15;
   letter-spacing: 0;
+}
+
+.volIcon {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  place-items: center;
+  border: 1px solid rgb(96 165 250 / 20%);
+  border-radius: 12px;
+  background: rgb(59 130 246 / 10%);
+  color: #93c5fd;
 }
 
 .emptyState {
   display: flex;
+  min-height: 100px;
   align-items: center;
   gap: 15px;
-  margin: 0 0 18px;
+  margin: 24px 0 18px;
   padding: 20px 22px;
-  color: var(--text-primary, #f4f1f4);
-  background: linear-gradient(120deg, rgb(147 197 253 / 10%), rgb(255 255 255 / 3%));
-  border: 1px solid rgb(147 197 253 / 18%);
+  border: 1px solid rgb(255 255 255 / 8%);
+  background: var(--card-bg-color);
   border-radius: 12px;
   box-shadow: 0 8px 22px rgb(0 0 0 / 10%);
 }
@@ -34,24 +52,24 @@
   flex: 0 0 46px;
   display: grid;
   place-items: center;
-  color: #93c5fd;
-  background: rgb(147 197 253 / 12%);
-  border: 1px solid rgb(147 197 253 / 20%);
+  color: var(--text-secondary);
+  background: rgb(255 255 255 / 5%);
+  border: 1px solid rgb(255 255 255 / 8%);
   border-radius: 12px;
 }
 
 .emptyCopy h3 {
   margin: 0 0 5px;
-  color: #f4f1f4;
+  color: var(--text-primary);
   font-size: .98rem;
   font-weight: 650;
 }
 
 .emptyCopy p {
   margin: 0;
-  color: #b7b3bd;
-  font-size: .88rem;
-  line-height: 1.5;
+  color: var(--text-secondary);
+  font-size: .92rem;
+  line-height: 1.55;
 }
 
 @media (max-width: 480px) {
@@ -93,7 +111,7 @@
 }
 
 .capNumber svg {
-  color: #93c5fd;
+  color: var(--primary-action-color);
 }
 
 .releasesGroup {

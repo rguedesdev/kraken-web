@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { GiEvilBook, GiOpenBook } from "react-icons/gi";
+import { GiEvilBook } from "react-icons/gi";
 import { HiOutlineBookOpen } from "react-icons/hi2";
 import { RiQuillPenLine } from "react-icons/ri";
 import { TbProgressCheck } from "react-icons/tb";
@@ -228,7 +228,7 @@ function MangaCard({ pageTitle, mangas, groups = [], translations = [], filterab
   return (
     <section>
       {showSectionHeader && <h2 className={styles.sectionTitleWrapper}>
-        <HiOutlineBookOpen className={styles.sectionIcon} size={25} />
+        <span className={styles.sectionIconWrap}><HiOutlineBookOpen className={styles.sectionIcon} size={22} /></span>
         <span className={styles.sectionTitle}>{pageTitle}</span>
       </h2>}
       {filterable && (
@@ -336,12 +336,12 @@ function MangaCard({ pageTitle, mangas, groups = [], translations = [], filterab
           })}
           {bottomSpace > 0 && <div className={styles.virtualSpacer} style={{ height: bottomSpace }} aria-hidden="true" />}
         </div>
-      ) : catalogStale || (infiniteCatalog && catalogLoading) ? (
+      ) : catalogIsStale || (infiniteCatalog && catalogLoading) ? (
         <p className={styles.catalogLoading} role="status">Buscando obras…</p>
       ) : filteredGroups.length === 0 && (
         <div className={styles.emptyState} role="status">
           <span className={styles.emptyIcon} aria-hidden="true">
-            {filterable ? <MdOutlineSearchOff /> : <GiOpenBook />}
+            {filterable ? <MdOutlineSearchOff /> : <HiOutlineBookOpen />}
           </span>
           <div className={styles.emptyCopy}>
             <h3>{!filterable
@@ -361,7 +361,7 @@ function MangaCard({ pageTitle, mangas, groups = [], translations = [], filterab
       )}
       {infiniteCatalog && (catalogHasMore || catalogLoading || catalogError) && <div ref={catalogSentinelRef} className={styles.catalogFeedStatus} aria-live="polite">
         {catalogError
-          ? <><span>{catalogError}</span><button type="button" onClick={() => catalogStale ? setCatalogRetry((value) => value + 1) : void loadNextCatalogPage()}>Tentar novamente</button></>
+          ? <><span>{catalogError}</span><button type="button" onClick={() => catalogIsStale ? setCatalogRetry((value) => value + 1) : void loadNextCatalogPage()}>Tentar novamente</button></>
           : catalogLoading ? <span>Carregando mais obras…</span> : null}
       </div>}
     </section>

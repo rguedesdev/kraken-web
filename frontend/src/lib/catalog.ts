@@ -126,7 +126,7 @@ export interface Manga extends MangaCardData {
   description: string;
   genders: string[];
   trackers?: Trackers | null;
-  stats: { chapters: number; views: number; likes: number };
+  stats: { chapters: number; views: number; likes: number; dislikes: number };
   officialPublicationStatus: "ONGOING" | "COMPLETED" | "HIATUS" | "UNKNOWN";
   officialTotalChapters?: number | null;
   externalMetadata?: { malId?: number | null; lastSyncedAt?: string | null; lastSyncError?: string | null } | null;
@@ -140,7 +140,9 @@ export interface GroupCard extends Pick<Group, "id" | "groupImage" | "name" | "d
 export interface MangaTranslation {
   mangaID: string;
   groupID: string;
-  group: Pick<Group, "id" | "name" | "groupImage" | "country" | "countryFlag">;
+  group: Pick<Group, "id" | "name" | "groupImage" | "country" | "countryFlag"> & {
+    stats: Pick<GroupStats, "mangas">;
+  };
   language: string;
   latestMainChapter?: number | null;
   lastMainChapterPublishedAt?: string | null;
@@ -219,7 +221,7 @@ const MANGA_STATUS_FIELDS = `
   translations {
     mangaID groupID language latestMainChapter lastMainChapterPublishedAt
     translationStatus calculatedTranslationStatus translationStatusOverride overridden
-    group { id name groupImage country countryFlag }
+    group { id name groupImage country countryFlag stats { mangas } }
   }
 `;
 
@@ -291,7 +293,7 @@ export async function getMangaCatalogFacets(token?: string | null) {
 
 export async function getManga(id: string) {
   const data = await graphqlRequest<{ manga: Manga | null }>(`query Manga($id: ID!) {
-    manga(id: $id) { ${MANGA_FIELDS} stats { chapters views likes } ${MANGA_STATUS_FIELDS} }
+    manga(id: $id) { ${MANGA_FIELDS} stats { chapters views likes dislikes } ${MANGA_STATUS_FIELDS} }
   }`, { id });
   return data.manga;
 }

@@ -65,6 +65,7 @@ function MangaChapter({
   const [isWide, setIsWide] = useState(false);
   const [pageAspectRatio, setPageAspectRatio] = useState(0.72);
   const [currentPage, setCurrentPage] = useState(0);
+  const pageRequestID = useRef(0);
   const [scrollPageRatios, setScrollPageRatios] = useState<Record<number, number>>({});
   const [viewportHeight, setViewportHeight] = useState(0);
   const [pageFrame, setPageFrame] = useState({ width: 648, height: 900 });
@@ -395,20 +396,40 @@ function MangaChapter({
     return () => observer.disconnect();
   }, [mode]);
 
+  const requestPage = useCallback(async (page: number) => {
+    if (page === currentPage || page < 0 || page >= pages.length) return;
+    const requestID = ++pageRequestID.current;
+    const candidates = buildMediaCandidates(
+      pages[page],
+      "/placeholders/ipfs-unavailable.svg",
+      chapter.telegramPages?.[page],
+    );
+    for (const source of candidates) {
+      const image = new Image();
+      image.src = source;
+      try {
+        await image.decode();
+        if (pageRequestID.current === requestID) setCurrentPage(page);
+        return;
+      } catch {
+        // Try the next configured gateway or the fallback image.
+      }
+    }
+    if (pageRequestID.current === requestID) setCurrentPage(page);
+  }, [chapter.telegramPages, currentPage, pages]);
+
   const nextPage = useCallback(() => {
     if (mode === "swap" && pages.length > 0 && currentPage === pages.length - 1) {
       const adSlot = document.getElementById("tako-ad-slot");
       adSlot?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
-    setIsWide(false);
-    setCurrentPage((page) => Math.min(page + 1, pages.length - 1));
-  }, [currentPage, mode, pages.length]);
+    void requestPage(Math.min(currentPage + 1, pages.length - 1));
+  }, [currentPage, mode, pages.length, requestPage]);
 
   const previousPage = useCallback(() => {
-    setIsWide(false);
-    setCurrentPage((page) => Math.max(page - 1, 0));
-  }, []);
+    void requestPage(Math.max(currentPage - 1, 0));
+  }, [currentPage, requestPage]);
 
   const turnLeft = direction === "rtl" ? nextPage : previousPage;
   const turnRight = direction === "rtl" ? previousPage : nextPage;
@@ -457,12 +478,13 @@ function MangaChapter({
   }
 
   function goToPage(page: number) {
-    setCurrentPage(page);
-    setIsWide(false);
     if (mode === "scroll") {
+      setCurrentPage(page);
       readerRef.current
         ?.querySelector<HTMLElement>(`[data-reader-page="${page}"]`)
         ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else {
+      void requestPage(page);
     }
   }
 
@@ -547,7 +569,6 @@ function MangaChapter({
             style={{ aspectRatio: `${pageAspectRatio}`, ...(isFullscreen ? {} : pageFrame) }}
           >
             <MediaImage
-              key={pages[currentPage]}
               className={styles.mangaPage}
               fallback="/placeholders/ipfs-unavailable.svg"
               onLoad={(event) => {
@@ -558,6 +579,7 @@ function MangaChapter({
               }}
               source={pages[currentPage]}
               backupSource={chapter.telegramPages?.[currentPage]}
+              loading="eager"
               alt={`Página ${currentPage + 1} do capítulo ${chapter.chapterNumber}`}
             />
           </div>

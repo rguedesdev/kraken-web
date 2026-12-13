@@ -1,0 +1,97 @@
+.verifiedBadge {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  font-size: clamp(1.15rem, 2.3vw, 1.5rem);
+  line-height: 1;
+}
+
+.verifiedBadge[data-size="compact"] {
+  font-size: 1rem;
+}
+
+.verifiedBadge > svg {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 1em;
+  height: 1em;
+  filter:
+    drop-shadow(0 0 1px rgb(255 255 255 / 72%))
+    drop-shadow(0 0 5px currentcolor);
+}
+
+.verifiedBadge::before {
+  position: absolute;
+  width: 0.64em;
+  height: 0.64em;
+  border-radius: 50%;
+  background: #d7d6d6;
+  content: "";
+}
+
+.badgeTooltip {
+  position: absolute;
+  z-index: 40;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  display: grid;
+  gap: 5px;
+  width: max-content;
+  max-width: min(270px, calc(100vw - 32px));
+  padding: 10px 12px;
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 8px;
+  background: #252833;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 34%);
+  color: var(--text-primary);
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.4;
+  text-align: left;
+  white-space: normal;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateX(-50%);
+  transition:
+    opacity 150ms ease,
+    visibility 150ms ease;
+}
+
+.badgeTooltip::after {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  border-right: 1px solid rgb(255 255 255 / 12%);
+  border-bottom: 1px solid rgb(255 255 255 / 12%);
+  background: #252833;
+  content: "";
+  transform: translate(-50%, -4px) rotate(45deg);
+}
+
+.badgeTooltip strong {
+  color: var(--text-primary);
+  font-size: 0.82rem;
+}
+
+.badgeTooltip > span {
+  color: var(--text-secondary);
+}
+
+.verifiedBadge:hover .badgeTooltip,
+.verifiedBadge:focus-visible .badgeTooltip {
+  opacity: 1;
+  visibility: visible;
+}
+
+.verifiedBadge:focus-visible {
+  border-radius: 50%;
+  outline: 2px solid #93c5fd;
+  outline-offset: 3px;
+}

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { CiPlay1 } from "react-icons/ci";
 import Link from "next/link";
-import { BiHash, BiLike } from "react-icons/bi";
+import { BiDislike, BiHash, BiLike } from "react-icons/bi";
 import { FaArrowTrendUp } from "react-icons/fa6";
 import { MdOutlineDeleteForever } from "react-icons/md";
 import { LuSquareLibrary } from "react-icons/lu";
@@ -11,6 +11,7 @@ import { GoArrowSwitch } from "react-icons/go";
 
 import { formatMangakaName, groupPath, mangaPath, splitMangakaNames, type Manga } from "@/lib/catalog";
 import { MediaImage } from "@/components/MediaImage/page";
+import { ScanBadge } from "@/components/ScanBadge/page";
 import { useUser } from "@/context/UserContext";
 import { graphqlRequest } from "@/lib/graphql";
 import styles from "./mangainfo.module.css";
@@ -33,7 +34,7 @@ function MangaInfo({
     const refreshStats = async () => {
       try {
         const data = await graphqlRequest<{ manga: { stats: typeof manga.stats } | null }>(
-          `query RefreshMangaStats($id: ID!) { manga(id: $id) { stats { chapters views likes } } }`,
+          `query RefreshMangaStats($id: ID!) { manga(id: $id) { stats { chapters views likes dislikes } } }`,
           { id: manga.id },
           authToken,
         );
@@ -215,6 +216,17 @@ function MangaInfo({
                 {stats.likes <= 1 ? "Like" : "Likes"}
               </span>
             </span>
+            <span className={styles.stat}>
+              <span className={styles.statIcon}>
+                <BiDislike />
+              </span>
+              <strong className={styles.statValue}>
+                {stats.dislikes.toLocaleString("pt-BR")}
+              </strong>
+              <span className={styles.statLabel}>
+                {stats.dislikes <= 1 ? "Deslike" : "Deslikes"}
+              </span>
+            </span>
           </div>
         </div>
         <div className={styles.genderDemographicContainer}>
@@ -324,8 +336,11 @@ function MangaInfo({
                     alt=""
                     fallback="/placeholders/image-placeholder.svg"
                   />
-                  <span>
-                    <strong>{translation.group.name}</strong>
+                  <span className={styles.translationDetails}>
+                    <span className={styles.translationNameRow}>
+                      <strong>{translation.group.name}</strong>
+                      <ScanBadge mangaCount={translation.group.stats.mangas} compact showTooltip={false} />
+                    </span>
                     <b data-status={translation.translationStatus}>
                       {statusLabels[translation.translationStatus]}
                     </b>

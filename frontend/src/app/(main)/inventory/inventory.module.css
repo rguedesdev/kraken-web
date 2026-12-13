@@ -1,7 +1,7 @@
 .page { width: min(1200px, calc(100% - 32px)); min-height: 100vh; min-height: 100dvh; margin: 0 auto 56px; color: #f2eff3; }
-.hero { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin: 20px 0 26px; padding: 25px 28px; border: 1px solid #ffffff12; border-radius: 14px; background: radial-gradient(ellipse at 85% 10%, #4168a433, transparent 42%), linear-gradient(115deg, #2c3040, #252733 72%); }
+.hero { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin: 20px 0 26px; padding: 25px 28px; border: 1px solid #ffffff12; border-radius: 14px; background: linear-gradient(135deg, #343b4d, #303342 70%); box-shadow: 0 10px 28px #0002; }
 .eyebrow { color: #93c5fd; font-size: .66rem; font-weight: 800; letter-spacing: .13em; }
-.hero h1 { margin-top: 4px; color: #f6f5f8; font-size: clamp(1.6rem, 4vw, 2rem); font-weight: 800; letter-spacing: -.04em; }
+.hero h1 { margin-top: 4px; color: #f6f5f8; font-family: inherit; font-size: clamp(1.6rem, 4vw, 2rem); font-weight: 700; letter-spacing: normal; }
 .hero p { margin-top: 5px; color: #aeb3c1; font-size: .86rem; line-height: 1.5; }
 .shopLink,.empty a { display: inline-flex; min-height: 40px; align-items: center; justify-content: center; padding: 0 14px; border: 1px solid #60a5fa44; border-radius: 8px; background: #3b82f618; color: #bfdbfe; font-size: .82rem; font-weight: 750; text-decoration: none; transition: color 150ms ease, background 150ms ease; }
 .shopLink:hover,.empty a:hover { background: #3b82f6; color: #fff; }

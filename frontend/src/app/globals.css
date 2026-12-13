@@ -27,10 +27,32 @@
   --card-bg-color: #343746;
   --text-primary: #ffffff;
   --text-secondary: #d7d6d6;
+  --primary-action-color: #3b82f6;
 }
 
 body {
   background-color: var(--bg-color);
+}
+
+/* Todo botão interativo deve responder visualmente, mesmo sem regras locais. */
+:where(button) {
+  transition-property: background-color, border-color, color, box-shadow, transform, filter !important;
+  transition-duration: 160ms !important;
+  transition-timing-function: ease !important;
+}
+
+:where(button:not(:disabled):not([aria-disabled="true"]):hover) {
+  filter: brightness(1.12);
+}
+
+:where(button:not(:disabled):not([aria-disabled="true"]):active) {
+  filter: brightness(.92);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(button) {
+    transition-duration: 0s !important;
+  }
 }
 
 :root [data-animation="bouncingBall"][data-text] [data-bouncer-content] {

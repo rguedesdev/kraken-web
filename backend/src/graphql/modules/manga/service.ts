@@ -93,12 +93,14 @@ class MangaService {
         chapters: { $sum: 1 },
         views: { $sum: { $ifNull: ["$views", 0] } },
         likes: { $sum: { $size: { $filter: { input: "$chapterReactions", as: "reaction", cond: { $eq: ["$$reaction.reaction", "LIKE"] } } } } },
+        dislikes: { $sum: { $size: { $filter: { input: "$chapterReactions", as: "reaction", cond: { $eq: ["$$reaction.reaction", "DISLIKE"] } } } } },
       } },
     ]);
     return {
       chapters: rows[0]?.chapters ?? 0,
       views: rows[0]?.views ?? 0,
       likes: rows[0]?.likes ?? 0,
+      dislikes: rows[0]?.dislikes ?? 0,
     };
   }
 

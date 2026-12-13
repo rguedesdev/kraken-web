@@ -4,6 +4,8 @@ import { Types } from "mongoose";
 import { graphQLError } from "../../errors";
 import { parseObjectID } from "../../validation";
 import { UserModel } from "../user/model";
+import { ChapterModel } from "../chapter/model";
+import { MangaModel } from "../manga/model";
 import { UserWalletModel } from "./model";
 import { SHOP_ITEMS } from "./shop-catalog";
 
@@ -47,6 +49,22 @@ class WalletService {
     const wallet = await UserWalletModel.findOne({ user: id }).lean() ?? await createWallet(id);
     if (!wallet) throw new Error("Não foi possível carregar a carteira.");
     const legacyMelting = wallet.equipped?.fontStyle === "melting" || (!wallet.equipped?.fontStyle && wallet.equipped?.font === "melting");
+    const transactions = [...(wallet.transactions ?? [])]
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+      .slice(0, 50);
+    const chapterIDs = [...new Set(transactions
+      .filter((transaction) => transaction.type === "CHAPTER_REWARD")
+      .map((transaction) => transaction.key.split(":")[0])
+      .filter((id) => Types.ObjectId.isValid(id)))];
+    const chapters = chapterIDs.length
+      ? await ChapterModel.find({ _id: { $in: chapterIDs } }).select("manga chapterNumber chapterTitle").lean()
+      : [];
+    const mangaIDs = [...new Set(chapters.map((chapter) => String(chapter.manga)))];
+    const mangas = mangaIDs.length
+      ? await MangaModel.find({ _id: { $in: mangaIDs } }).select("title").lean()
+      : [];
+    const mangaTitles = new Map(mangas.map((manga) => [String(manga._id), manga.title]));
+    const chaptersByID = new Map(chapters.map((chapter) => [String(chapter._id), chapter]));
     return {
       balance: decryptBalance(wallet.encryptedBalance),
       ownedItemIds: wallet.ownedItemIds ?? [],
@@ -56,7 +74,16 @@ class WalletService {
         animation: wallet.equipped?.animation ?? (legacyMelting ? "melting" : undefined),
         frame: wallet.equipped?.frame,
       },
-      transactions: [...(wallet.transactions ?? [])].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()).slice(0, 50).map((transaction) => ({ ...transaction, id: transaction.key, createdAt: new Date(transaction.createdAt).toISOString() })),
+      transactions: transactions.map((transaction) => {
+        const chapter = transaction.type === "CHAPTER_REWARD"
+          ? chaptersByID.get(transaction.key.split(":")[0])
+          : undefined;
+        const mangaTitle = chapter ? mangaTitles.get(String(chapter.manga)) : undefined;
+        const description = chapter
+          ? `${mangaTitle ? `${mangaTitle} — ` : ""}Capítulo ${chapter.chapterNumber}${chapter.chapterTitle ? ` — ${chapter.chapterTitle}` : ""}`
+          : transaction.description;
+        return { ...transaction, description, id: transaction.key, createdAt: new Date(transaction.createdAt).toISOString() };
+      }),
     };
   }
 

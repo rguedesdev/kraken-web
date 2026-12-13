@@ -22,7 +22,7 @@ async function RankingsPage() {
         <div>
           <span className={styles.eyebrow}>DESTAQUES DA COMUNIDADE</span>
           <h1>Rankings</h1>
-          <p>Descubra as obras mais lidas e os leitores mais ativos do Tako.</p>
+          <p>Descubra as obras mais lidas e os leitores mais ativos do Kraken.</p>
         </div>
       </header>
 
@@ -31,11 +31,11 @@ async function RankingsPage() {
       ) : (
         <div className={styles.columns}>
           {([
-            { id: "weekly-manga-ranking", title: "Mais lidos da semana", subtitle: "Últimos 7 dias", mangas: rankings.weeklyMostReadMangas },
-            { id: "fortnightly-manga-ranking", title: "Mais lidos da quinzena", subtitle: "Últimos 15 dias", mangas: rankings.fortnightlyMostReadMangas },
-            { id: "monthly-manga-ranking", title: "Mais lidos do mês", subtitle: "Mês atual", mangas: rankings.monthlyMostReadMangas },
-            { id: "yearly-manga-ranking", title: "Mais lidos do ano", subtitle: "Ano atual", mangas: rankings.yearlyMostReadMangas },
-            { id: "all-time-manga-ranking", title: "Mais lidos de todos os tempos", subtitle: "Desde o início", mangas: rankings.allTimeMostReadMangas },
+            { id: "weekly-manga-ranking", title: "Mais Lidos da Semana", subtitle: "Últimos 7 Dias", mangas: rankings.weeklyMostReadMangas },
+            { id: "fortnightly-manga-ranking", title: "Mais Lidos da Quinzena", subtitle: "Últimos 15 Dias", mangas: rankings.fortnightlyMostReadMangas },
+            { id: "monthly-manga-ranking", title: "Mais Lidos do Mês", subtitle: "Mês Atual", mangas: rankings.monthlyMostReadMangas },
+            { id: "yearly-manga-ranking", title: "Mais Lidos do Ano", subtitle: "Ano Atual", mangas: rankings.yearlyMostReadMangas },
+            { id: "all-time-manga-ranking", title: "Mais Lidos de Todos os Tempos", subtitle: "Desde o Início", mangas: rankings.allTimeMostReadMangas },
           ] as const).map(({ id, title, subtitle, mangas }) => (
             <section className={styles.panel} aria-labelledby={id} key={id}>
               <div className={styles.panelHeading}>
@@ -61,7 +61,7 @@ async function RankingsPage() {
                   </ol>
                   {mangas.length > 10 && (
                     <details className={styles.more}>
-                      <summary>Ver todos</summary>
+                      <summary>Ver Todos</summary>
                       <ol className={styles.list} start={11}>
                         {mangas.slice(10).map(({ manga, reads }, index) => (
                           <Fragment key={manga.id}>
@@ -87,7 +87,7 @@ async function RankingsPage() {
           <section className={styles.panel} aria-labelledby="reader-ranking">
             <div className={styles.panelHeading}>
               <span className={styles.panelIcon}><MdOutlinePeopleAlt aria-hidden="true" /></span>
-              <div><h2 id="reader-ranking">Maiores leitores</h2><p>Capítulos lidos no total</p></div>
+              <div><h2 id="reader-ranking">Maiores Leitores</h2><p>Capítulos Lidos no Total</p></div>
             </div>
             {rankings.topReaders.length ? <TopReaders readers={rankings.topReaders} /> : (
               <p className={styles.empty}>Os leitores aparecerão aqui conforme forem lendo capítulos.</p>

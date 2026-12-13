@@ -31,7 +31,7 @@
   overflow: hidden;
   padding: 30px 34px;
   border-bottom: 1px solid #ffffff12;
-  background: radial-gradient(ellipse at 85% 10%, #4168a433, transparent 42%), linear-gradient(115deg, #2c3040, #252733 72%);
+  background: linear-gradient(135deg, #343b4d, #303342 70%);
 }
 
 .header::after {

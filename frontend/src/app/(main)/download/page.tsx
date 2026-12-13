@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { FaApple, FaWindows } from "react-icons/fa6";
 import { LiaDownloadSolid } from "react-icons/lia";
+import { LuCloudDownload } from "react-icons/lu";
 import { SiLinux } from "react-icons/si";
 
 import styles from "./download.module.css";
@@ -46,11 +47,13 @@ function DownloadPage() {
 
       <section className={styles.downloads} aria-labelledby="downloads-title">
         <div className={styles.sectionHeading}>
-          <div>
-            <span className={styles.eyebrow}>ESCOLHA SEU SISTEMA</span>
+          <span className={styles.sectionIcon}>
+            <LuCloudDownload aria-hidden="true" />
+          </span>
+          <div className={styles.sectionHeadingCopy}>
             <h2 id="downloads-title">Downloads</h2>
+            <p>Os instaladores serão disponibilizados conforme as versões forem publicadas.</p>
           </div>
-          <p>Os instaladores serão disponibilizados conforme as versões forem publicadas.</p>
         </div>
 
         <div className={styles.platformGrid}>

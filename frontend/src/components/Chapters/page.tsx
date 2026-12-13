@@ -19,10 +19,12 @@ function Chapters({ mangaId, mangaTitle, chapters }: { mangaId: string; mangaTit
 
   return (
     <section>
-      <div className={styles.volNumber}>
-        <GiEvilBook size={20} />
-        <h2 className={styles.volTitle}>Capítulos disponíveis</h2>
-      </div>
+      {entries.length > 0 && (
+        <div className={styles.volNumber}>
+          <span className={styles.volIcon}><GiEvilBook size={22} /></span>
+          <h2 className={styles.volTitle}>Capítulos Disponíveis</h2>
+        </div>
+      )}
       {entries.length === 0 && (
         <div className={styles.emptyState} role="status">
           <div className={styles.emptyIcon}><BiHash size={25} /></div>

@@ -60,6 +60,46 @@
   margin-left: auto;
 }
 
+.mobileNav { display: none; position: relative; }
+.mobileMenuTrigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid #ffffff26;
+  border-radius: 9px;
+  color: #fff;
+  background: #ffffff0d;
+  cursor: pointer;
+}
+.mobileMenuTrigger svg { font-size: 1.65rem; }
+.mobileDropdown {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 8px);
+  left: 0;
+  max-width: calc(100vw - 24px);
+  width: 200px;
+  padding: 7px;
+  border: 1px solid #ffffff28;
+  border-radius: 12px;
+  background: #0b55b8;
+  box-shadow: 0 16px 40px #001a3d66;
+}
+.mobileDropdown a {
+  display: flex;
+  align-items: center;
+  min-height: 42px;
+  gap: 10px;
+  padding: 0 10px;
+  border-radius: 8px;
+  color: #fff;
+  text-decoration: none;
+}
+.mobileDropdown a:hover { background: #ffffff1a; }
+.mobileDropdown a svg { flex: 0 0 auto; font-size: 1.1rem; }
+
 .primaryLinks a,
 .authLinks a {
   display: flex;
@@ -288,6 +328,8 @@
 .primaryLinks a:focus-visible,
 .authLinks a:focus-visible,
 .userTrigger:focus-visible,
+  .mobileMenuTrigger:focus-visible,
+  .mobileDropdown a:focus-visible,
 .dropdown a:focus-visible,
 .dropdown button:focus-visible {
   outline: 2px solid #60a5fa;
@@ -296,9 +338,9 @@
 
 @media (max-width: 860px) {
   .navbar { gap: 14px; }
-  .primaryLinks { gap: 6px; }
-  .primaryLinks span { display: none; }
-  .primaryLinks a { width: 40px; justify-content: center; }
+  .primaryLinks { display: none; }
+  .mobileNav { display: block; margin-left: auto; }
+  .mobileDropdown { left: auto; right: 0; }
   .userIdentity { display: none; }
 }
 
@@ -306,9 +348,7 @@
   .header { margin-bottom: 24px; }
   .navbar { min-height: 64px; padding-inline: 12px; gap: 8px; }
   .logo { width: 105px; }
-  .primaryLinks { min-width: 0; flex: 1 1 auto; gap: 1px; margin-left: 0; overflow-x: auto; scrollbar-width: none; }
-  .primaryLinks::-webkit-scrollbar { display: none; }
-  .primaryLinks a { width: 36px; flex: 0 0 36px; }
+  .mobileNav { margin-left: auto; }
   .authLinks { gap: 2px; }
   .authLinks a { width: 40px; justify-content: center; padding: 0; }
   .authLinks span { display: none; }
@@ -326,4 +366,5 @@
   .authLinks a,
   .userTrigger { transition: none; }
   .userTrigger [data-frame], .userIdentity strong[data-font] { animation: none; }
+  .mobileMenuTrigger { transition: none; }
 }

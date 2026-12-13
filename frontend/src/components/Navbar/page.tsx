@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { FaRegBell } from "react-icons/fa";
 import { FiLogIn, FiLogOut, FiSettings } from "react-icons/fi";
 import { BsBackpack2 } from "react-icons/bs";
-import { MdOutlinePersonOutline } from "react-icons/md";
+import { MdMenu, MdOutlinePersonOutline } from "react-icons/md";
 import { HiOutlineBookOpen } from "react-icons/hi2";
 import { LuSquareLibrary } from "react-icons/lu";
 import { LuAppWindowMac } from "react-icons/lu";
@@ -67,6 +67,8 @@ function Navbar() {
     : undefined;
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const mobileMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -83,6 +85,22 @@ function Navbar() {
       document.removeEventListener("keydown", closeOnEscape);
     };
   }, [menuOpen]);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const closeOutside = (event: PointerEvent) => {
+      if (!mobileMenuRef.current?.contains(event.target as Node)) setMobileMenuOpen(false);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileMenuOpen(false);
+    };
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOutside);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [mobileMenuOpen]);
 
   return (
     <header className={styles.header}>
@@ -128,6 +146,29 @@ function Navbar() {
             <BiDonateHeart />
             <span>Apoie</span>
           </Link>
+        </div>
+
+        <div className={styles.mobileNav} ref={mobileMenuRef}>
+          <button
+            className={styles.mobileMenuTrigger}
+            type="button"
+            aria-label="Abrir menu de navegação"
+            aria-expanded={mobileMenuOpen}
+            aria-haspopup="menu"
+            onClick={() => setMobileMenuOpen((open) => !open)}
+          >
+            <MdMenu aria-hidden="true" />
+          </button>
+          {mobileMenuOpen && (
+            <div className={styles.mobileDropdown} role="menu">
+              <Link role="menuitem" href="/releases" onClick={() => setMobileMenuOpen(false)}><RiGalleryView /> Lançamentos</Link>
+              <Link role="menuitem" href="/mangas" onClick={() => setMobileMenuOpen(false)}><HiOutlineBookOpen /> Mangas</Link>
+              <Link role="menuitem" href="/scans" onClick={() => setMobileMenuOpen(false)}><ImMakeGroup className={styles.scanIcon} /> Scans</Link>
+              <Link role="menuitem" href="/rankings" onClick={() => setMobileMenuOpen(false)}><PiRanking /> Rankings</Link>
+              <Link role="menuitem" href="/otamart" onClick={() => setMobileMenuOpen(false)}><RiStore3Line /> OtaMart</Link>
+              <Link role="menuitem" href="/donate" onClick={() => setMobileMenuOpen(false)}><BiDonateHeart /> Apoie</Link>
+            </div>
+          )}
         </div>
 
         <div className={styles.accountArea}>

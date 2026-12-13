@@ -60,6 +60,7 @@ const mangaTypeDefs = /* GraphQL */ `
     chapters: Int!
     views: Int!
     likes: Int!
+    dislikes: Int!
   }
 
   enum OfficialPublicationStatus { ONGOING COMPLETED HIATUS UNKNOWN }

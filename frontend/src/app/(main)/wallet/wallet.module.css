@@ -1,13 +1,17 @@
 .page { width: min(1200px, calc(100% - 32px)); min-height: 100vh; min-height: 100dvh; margin: 0 auto 56px; color: #f2eff3; }
-.hero { display: flex; align-items: center; gap: 18px; margin: 20px 0 26px; padding: 25px 28px; border: 1px solid #ffffff12; border-radius: 14px; background: radial-gradient(ellipse at 85% 10%, #4168a433, transparent 42%), linear-gradient(115deg, #2c3040, #252733 72%); }
+.hero { display: flex; align-items: center; gap: 18px; margin: 20px 0 26px; padding: 25px 28px; border: 1px solid #ffffff12; border-radius: 14px; background: linear-gradient(135deg, #343b4d, #303342 70%); box-shadow: 0 10px 28px #0002; }
 .heroIcon { display: grid; width: 52px; height: 52px; flex: 0 0 52px; place-items: center; border-radius: 13px; background: #3b82f61c; color: #93c5fd; font-size: 1.6rem; }
 .hero > div { min-width: 0; flex: 1; }
-.hero h1 { margin-top: 4px; color: #f6f5f8; font-size: clamp(1.6rem, 4vw, 2rem); font-weight: 800; letter-spacing: -.04em; }
+.hero h1 { margin-top: 4px; color: #f6f5f8; font-family: inherit; font-size: clamp(1.6rem, 4vw, 2rem); font-weight: 700; letter-spacing: normal; }
 .balanceCard { display: grid; gap: 10px; padding: 25px 28px; border: 1px solid #8ab5ff30; border-radius: 16px; background: radial-gradient(ellipse at 90% 0%, #477ce42b, transparent 55%), linear-gradient(135deg, #1b2133, #171a26); box-shadow: 0 18px 50px #0507114d; }
 .balanceLabel, .balanceNote { color: #aeb4c4; font-size: .84rem; }
 .balanceCard strong { display: flex; align-items: center; gap: 9px; font-size: clamp(2rem, 5vw, 2.7rem); font-variant-numeric: tabular-nums; }
 .balanceCard strong svg { color: #8eb7ff; font-size: 1.7rem; }
 .balanceCard strong small { align-self: center; color: #adb3c1; font-size: .82rem; font-weight: 650; }
+.walletActions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.walletActions button { min-height: 32px; padding: 0 11px; border: 1px solid rgb(96 165 250 / 28%); border-radius: 7px; background: rgb(59 130 246 / 15%); color: #bfdbfe; font: inherit; font-size: .72rem; font-weight: 700; cursor: pointer; }
+.walletActions button:hover { border-color: #60a5fa; background: #3b82f6; color: #fff; }
+.walletActions button:focus-visible { outline: 2px solid #60a5fa; outline-offset: 3px; }
 .transactions { margin-top: 34px; padding: 24px; border: 1px solid #ffffff12; border-radius: 12px; background: #242630; }
 .sectionHeading { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding-bottom: 18px; }
 .sectionHeading h2 { margin: 5px 0 0; font-size: 1.25rem; }
@@ -32,6 +36,22 @@
 .emptyState { display: grid; justify-items: center; gap: 10px; padding: 38px 12px 20px; text-align: center; }
 .emptyState > strong { margin-top: 5px; font-size: calc(1rem - 2px); font-weight: 400; }
 .emptyState p { max-width: 380px; margin: 0 0 7px; color: #a5a8b5; font-size: .88rem; line-height: 1.5; }
+.modalBackdrop { position: fixed; z-index: 3000; inset: 0; display: grid; align-items: center; justify-items: center; padding: 24px; background: rgb(8 9 15 / 78%); backdrop-filter: blur(5px); }
+.infoModal { width: min(100%, 460px); padding: 28px; border: 1px solid rgb(255 255 255 / 12%); border-radius: 16px; background: #292b37; color: #f5f6fa; box-shadow: 0 24px 80px rgb(0 0 0 / 45%); text-align: center; }
+.infoModalHeading { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 16px; }
+.infoModalIcon { display: grid; width: 46px; height: 46px; flex: 0 0 46px; place-items: center; border: 1px solid #60a5fa33; border-radius: 13px; background: #3b82f61a; color: #93c5fd; font-size: 1.35rem; }
+.infoModal h2 { margin: 0; font-size: 1.3rem; }
+.infoModal > p { margin: 0; color: #c4c1ca; font-size: .88rem; line-height: 1.55; }
+.infoModal > ul { margin: 0; color: #c4c1ca; font-size: .88rem; line-height: 1.55; text-align: left; }
+.infoModalList { padding-left: 21px; list-style: disc; }
+.infoModalList li::marker { color: #93c5fd; }
+.infoModalText { padding-left: 0; list-style: none; }
+.infoModal > ul li + li { margin-top: 8px; }
+.comingSoon { display: inline-flex; margin-bottom: 10px; padding: 5px 9px; border: 1px solid #f2c66d40; border-radius: 7px; background: #f2c66d14; color: #f2d58f; font-size: .68rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.modalActions { display: flex; justify-content: center; margin-top: 22px; }
+.modalActions button { min-height: 40px; padding: 0 14px; border: 1px solid rgb(255 255 255 / 13%); border-radius: 8px; background: #363845; color: #f4f4f5; font: inherit; font-size: .82rem; font-weight: 650; cursor: pointer; }
+.modalActions button:hover { background: #414451; }
+.modalActions button:focus-visible { outline: 2px solid #93c5fd; outline-offset: 3px; }
 @media (max-width: 600px) {
   .page { width: min(100% - 24px, 1200px); margin-bottom: 40px; }
   .hero { gap: 12px; padding: 19px 16px; }

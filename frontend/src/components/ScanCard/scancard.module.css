@@ -2,14 +2,28 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  margin: 0 0 12px;
-  color: #e7e8ed;
-  font-size: 1rem;
+  margin: 0 0 20px;
+  padding: 16px 20px;
+  border: 1px solid #ffffff12;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #343b4d, #303342 70%);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 12%);
+  color: #f7f8fb;
+  font-size: 1.55rem;
+  line-height: 1.15;
   font-weight: 700;
 }
 
-.scansSectionTitle svg {
-  color: #60a5fa;
+.scansIcon {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  place-items: center;
+  border: 1px solid rgb(96 165 250 / 20%);
+  border-radius: 12px;
+  background: rgb(59 130 246 / 10%);
+  color: #93c5fd;
 }
 
 .scansGrid {
@@ -121,21 +135,30 @@
 
 .scanNameWrapper {
   display: flex;
+  min-height: 18px;
   align-items: center;
   gap: 5px;
   margin-bottom: 10px;
+  line-height: 18px;
 }
 
 .scanName {
   color: #ffffff;
   font-size: 18px;
   font-weight: 500;
-  line-height: 1;
+  line-height: 18px;
 }
 
-.verifiedBadge {
-  color: #13b3ac;
-  flex-shrink: 0;
+.scanBadgeSlot {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
 }
 
 .scanDescription {
@@ -187,7 +210,7 @@
 }
 
 .scanMangaIcon {
-  color: #226fe4;
+  color: var(--primary-action-color);
 }
 
 @media (max-width: 560px) {

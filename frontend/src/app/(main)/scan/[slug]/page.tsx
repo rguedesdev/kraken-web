@@ -16,7 +16,12 @@ async function ScanPage({ params }: { params: Promise<{ slug: string }> }) {
     <div className={styles.page}>
       <main className={styles.scanContainers}>
         <ScanInfo scan={scan} />
-        <MangaCard pageTitle="Mangas traduzidos" mangas={scan.mangas ?? []} translations={scan.translations} />
+        <MangaCard
+          pageTitle="Mangas Traduzidos"
+          mangas={scan.mangas ?? []}
+          translations={scan.translations}
+          showSectionHeader={(scan.mangas?.length ?? 0) > 0}
+        />
       </main>
     </div>
   );

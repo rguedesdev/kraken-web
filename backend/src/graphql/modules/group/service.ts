@@ -45,9 +45,9 @@ class GroupService {
   }
 
   static async createGroup(data: any) {
-    const ownerID = data.ownerID;
+    const { ownerID, ...groupInput } = data;
     // 1. valida entrada
-    data = GroupValidation.createGroup(data);
+    data = GroupValidation.createGroup(groupInput);
 
     // 2. regra de negócio
     // Busca se já existe um grupo com o MESMO nome E no MESMO país

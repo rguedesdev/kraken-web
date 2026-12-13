@@ -3,16 +3,31 @@
   display: flex;
   align-items: center;
   gap: 10px;
-
-  margin-bottom: 20px;
+  margin: 0 0 20px;
+  padding: 16px 20px;
+  border: 1px solid #ffffff12;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #343b4d, #303342 70%);
+  box-shadow: 0 10px 28px #0002;
 }
 
-.sectionIcon {
+.sectionIconWrap {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  place-items: center;
+  border: 1px solid #60a5fa33;
+  border-radius: 12px;
+  background: #3b82f61a;
+  color: #93c5fd;
 }
 
 .sectionTitle {
-  font-size: 22px;
-  line-height: 1;
+  color: #f7f8fb;
+  font-size: 1.55rem;
+  line-height: 1.15;
+  font-weight: 700;
   display: flex;
   align-items: center;
 }
@@ -338,9 +353,9 @@
   gap: 15px;
   margin: 0 0 24px;
   padding: 20px 22px;
-  border: 1px solid rgb(147 197 253 / 18%);
+  border: 1px solid rgb(255 255 255 / 8%);
   border-radius: 12px;
-  background: linear-gradient(120deg, rgb(147 197 253 / 10%), rgb(255 255 255 / 3%));
+  background: var(--card-bg-color);
   box-shadow: 0 8px 22px rgb(0 0 0 / 10%);
 }
 
@@ -350,9 +365,9 @@
   flex: 0 0 46px;
   display: grid;
   place-items: center;
-  color: #60a5fa;
-  background: rgb(147 197 253 / 12%);
-  border: 1px solid rgb(147 197 253 / 20%);
+  color: var(--text-secondary);
+  background: rgb(255 255 255 / 5%);
+  border: 1px solid rgb(255 255 255 / 8%);
   border-radius: 12px;
 }
 
@@ -363,14 +378,14 @@
 
 .emptyCopy h3 {
   margin: 0 0 5px;
-  color: #f4f1f4;
+  color: var(--text-primary);
   font-size: .98rem;
   font-weight: 650;
 }
 
 .emptyCopy p {
   margin: 0;
-  color: #b7b3bd;
+  color: var(--text-secondary);
   font-size: .92rem;
   line-height: 1.55;
 }

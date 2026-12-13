@@ -8,6 +8,7 @@ import { ImMakeGroup } from "react-icons/im";
 
 import { getGroupCatalogPage, groupPath, type GroupCard } from "@/lib/catalog";
 import { MediaImage } from "@/components/MediaImage/page";
+import { ScanBadge } from "@/components/ScanBadge/page";
 import styles from "./scancard.module.css";
 
 const PAGE_SIZE = 30;
@@ -108,7 +109,7 @@ function ScansCard({ scans: initialScans, initialHasMore = false, loadError = fa
   return (
     <section>
       <h2 className={styles.scansSectionTitle}>
-        <ImMakeGroup size={19} />
+        <span className={styles.scansIcon}><ImMakeGroup size={22} /></span>
         <span>Scans Parceiras</span>
       </h2>
       {loadError ? (
@@ -126,6 +127,9 @@ function ScansCard({ scans: initialScans, initialHasMore = false, loadError = fa
                   <div>
                     <h2 className={styles.scanNameWrapper}>
                       <span className={styles.scanName}>{scan.name}</span>
+                      <span className={styles.scanBadgeSlot}>
+                        <ScanBadge mangaCount={scan.stats.mangas} compact showTooltip={false} />
+                      </span>
                     </h2>
                     <p className={styles.scanDescription}>{scan.description}</p>
                   </div>

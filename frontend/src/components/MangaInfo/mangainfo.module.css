@@ -38,9 +38,9 @@
 }
 
 .btnRead {
-  border: 1px solid #3b82f6;
+  border: 1px solid var(--primary-action-color);
   color: #fff;
-  background: #3b82f6;
+  background: var(--primary-action-color);
 }
 
 .btnAdd,
@@ -239,11 +239,18 @@
   background: rgb(255 255 255 / 5%);
 }
 
-.translations > a > span {
+.translations > a > .translationDetails {
   display: grid;
   align-self: flex-start;
   min-width: 0;
   gap: 4px;
+}
+
+.translationNameRow {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
 }
 
 .translationImage {
@@ -337,7 +344,7 @@
   padding: 4px;
   border-radius: 7px;
   background: rgb(59 130 246 / 11%);
-  color: #93c5fd;
+  color: var(--primary-action-color);
   font-size: 16px;
 }
 

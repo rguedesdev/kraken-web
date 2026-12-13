@@ -156,6 +156,12 @@
   flex: 0 0 13px;
 }
 
+.capInfo > svg,
+.capTime > svg,
+.scanWrapper > svg {
+  color: var(--primary-action-color);
+}
+
 /* =========================
    LINK DO CAPÍTULO
    ========================= */

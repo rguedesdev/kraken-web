@@ -11,7 +11,7 @@ import { WalletService } from "../wallet/service";
 
 class ChapterService {
   static async reportReadingProgress(chapterID: string, userID: string, pageIndex: number) {
-    const chapter = await ChapterModel.findById(chapterID).select("pages chapterNumber chapterTitle").lean();
+    const chapter = await ChapterModel.findById(chapterID).select("manga pages chapterNumber chapterTitle").lean();
     if (!chapter) throw graphQLError("Capítulo não encontrado.", "NOT_FOUND");
     const pageCount = chapter.pages?.length ?? 0;
     if (!pageCount || !Number.isInteger(pageIndex) || pageIndex < 0 || pageIndex >= pageCount) {
@@ -65,7 +65,8 @@ class ChapterService {
 
       if (progress.rewardedAt) return { rewarded: false, activeSeconds, requiredSeconds, balance: null };
 
-      const rewardDescription = `Capítulo ${chapter.chapterNumber}${chapter.chapterTitle ? ` — ${chapter.chapterTitle}` : ""}`;
+      const manga = await MangaModel.findById(chapter.manga).select("title").lean();
+      const rewardDescription = `${manga?.title ? `${manga.title} — ` : ""}Capítulo ${chapter.chapterNumber}${chapter.chapterTitle ? ` — ${chapter.chapterTitle}` : ""}`;
       const reward = await WalletService.rewardChapter(userID, chapterID, localDate, rewardDescription);
       await ChapterReadingProgressModel.updateOne({ _id: progress._id, rewardedAt: null }, { $set: { rewardedAt: now } });
       return { rewarded: reward.granted, activeSeconds, requiredSeconds, balance: reward.balance };

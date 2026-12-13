@@ -21,6 +21,7 @@ function OtaMartPage() {
   const { inventory, ready, buyItem, equipItem } = useShopInventory(accountKey, authenticatedUser?.username);
   const [pendingItem, setPendingItem] = useState<string | null>(null);
   const [confirmationItem, setConfirmationItem] = useState<(typeof SHOP_ITEMS)[number] | null>(null);
+  const [pointsModal, setPointsModal] = useState<"earn" | "buy" | null>(null);
   const [purchaseAvatarPicture, setPurchaseAvatarPicture] = useState<string | null | undefined>(undefined);
   const [activeCategory, setActiveCategory] = useState<"all" | ShopItemType>("all");
   const visibleItems = useMemo(() => activeCategory === "all" ? SHOP_ITEMS : SHOP_ITEMS.filter((item) => item.type === activeCategory), [activeCategory]);
@@ -101,6 +102,15 @@ function OtaMartPage() {
     if (await handleItem(confirmationItem)) setConfirmationItem(null);
   }
 
+  useEffect(() => {
+    if (!pointsModal) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setPointsModal(null);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [pointsModal]);
+
   return (
     <main className={styles.page}>
       <section className={styles.hero}>
@@ -113,6 +123,10 @@ function OtaMartPage() {
           <span className={styles.walletLabel}>Saldo em pontos</span>
           <strong><RiCopperCoinLine /> {ready ? inventory.balance.toLocaleString("pt-BR") : "…"} <small>Otaku pts</small></strong>
           <span className={styles.walletNote}>Pontos ganhos com suas leituras</span>
+          <div className={styles.walletActions}>
+            <button type="button" onClick={() => setPointsModal("earn")}>Como ganhar pontos</button>
+            <button type="button" onClick={() => setPointsModal("buy")}>Comprar Pontos</button>
+          </div>
         </div>
       </section>
 
@@ -199,6 +213,43 @@ function OtaMartPage() {
               <button type="button" className={styles.confirmPurchase} disabled={pendingItem !== null} onClick={() => void confirmPurchase()}>
                 {pendingItem === confirmationItem.id ? "Comprando…" : "Confirmar compra"}
               </button>
+            </div>
+          </section>
+        </div>
+      )}
+      {pointsModal && (
+        <div
+          className={styles.purchaseBackdrop}
+          onMouseDown={(event) => { if (event.target === event.currentTarget) setPointsModal(null); }}
+        >
+          <section
+            className={styles.infoModal}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="points-modal-title"
+            aria-describedby="points-modal-description"
+          >
+            {pointsModal === "buy" && <span className={styles.comingSoon}>Em Breve</span>}
+            <div className={styles.infoModalHeading}>
+              <span className={styles.infoModalIcon}><RiCopperCoinLine aria-hidden="true" /></span>
+              <h2 id="points-modal-title">{pointsModal === "earn" ? "Como ganhar pontos" : "Comprar Pontos"}</h2>
+            </div>
+            {pointsModal === "earn" ? (
+              <>
+                <ul className={styles.infoModalList} id="points-modal-description">
+                  <li>Você ganha pontos ao ler capítulos de mangás no Kraken.</li>
+                  <li>Quanto mais capítulos você ler, mais pontos poderá acumular para usar no OtaMart.</li>
+                </ul>
+              </>
+            ) : (
+              <>
+                <ul className={styles.infoModalText} id="points-modal-description">
+                  <li>Estamos trabalhando para implementar um sistema de pagamentos seguro. Em breve, você poderá comprar pontos para usar no OtaMart.</li>
+                </ul>
+              </>
+            )}
+            <div className={styles.purchaseActions}>
+              <button type="button" onClick={() => setPointsModal(null)}>Fechar</button>
             </div>
           </section>
         </div>
