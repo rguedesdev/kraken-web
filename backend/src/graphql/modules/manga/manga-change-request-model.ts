@@ -1,6 +1,6 @@
 import { Schema, Types } from "mongoose";
 
-import { TakoProjectDB } from "../../../plugins/mongoose";
+import { KrakenDB } from "../../../plugins/mongoose";
 
 const MANGA_CHANGE_REQUEST_STATUSES = ["PENDING", "PROCESSING", "APPROVED", "REJECTED"] as const;
 
@@ -36,7 +36,7 @@ mangaChangeRequestSchema.index(
   { unique: true, partialFilterExpression: { status: "PENDING" } },
 );
 
-const MangaChangeRequestModel = TakoProjectDB.model<IMangaChangeRequest>("MangaChangeRequest", mangaChangeRequestSchema);
+const MangaChangeRequestModel = KrakenDB.model<IMangaChangeRequest>("MangaChangeRequest", mangaChangeRequestSchema);
 
 export { MangaChangeRequestModel };
 export type { IMangaChangeRequest };

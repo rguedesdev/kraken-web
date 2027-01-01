@@ -13,6 +13,7 @@ import { RiBlueskyLine, RiDiscordLine, RiTelegram2Line } from "react-icons/ri";
 
 import { useUser } from "@/context/UserContext";
 import { graphqlRequest } from "@/lib/graphql";
+import { mangaPath } from "@/lib/catalog";
 import { SHOP_ITEMS } from "@/lib/otamart";
 import { useShopInventory } from "@/hooks/useShopInventory";
 import { AvatarFrame, hasAvatarFrameOverlay } from "@/components/AvatarFrame/page";
@@ -271,7 +272,7 @@ export default function MemberPage() {
                 <defs>
                   <linearGradient id="readerNameGradient" x1="0%" y1="0%" x2="200%" y2="0%">
                     <stop offset="0%" stopColor="#60a5fa" />
-                    <stop offset="100%" stopColor="#ffc371" />
+                    <stop offset="100%" stopColor="#bfdbfe" />
                     <animate attributeName="x1" values="0%;-100%;0%" keyTimes="0;0.5;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1" calcMode="spline" dur="4s" repeatCount="indefinite" />
                     <animate attributeName="x2" values="200%;100%;200%" keyTimes="0;0.5;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1" calcMode="spline" dur="4s" repeatCount="indefinite" />
                   </linearGradient>
@@ -331,7 +332,7 @@ export default function MemberPage() {
                 <span className={styles.recentMangaInfo}><strong>{manga.title}</strong><small>Lido em {new Date(manga.lastReadAt).toLocaleDateString("pt-BR")}</small></span>
               </>;
               return manga.id
-                ? <Link href={`/title/${manga.id}`} className={styles.recentManga} key={manga.id}>{content}</Link>
+                ? <Link href={mangaPath(manga)} className={styles.recentManga} key={manga.id}>{content}</Link>
                 : <div className={styles.recentManga} key={`demo-${index}`}>{content}</div>;
             })}
           </div>

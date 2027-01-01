@@ -1,6 +1,6 @@
 import { Schema, Types } from "mongoose";
 
-import { TakoProjectDB } from "../../../plugins/mongoose";
+import { KrakenDB } from "../../../plugins/mongoose";
 
 interface IGroupFollow {
   group: Types.ObjectId;
@@ -19,6 +19,6 @@ const groupFollowSchema = new Schema<IGroupFollow>(
 groupFollowSchema.index({ group: 1, user: 1 }, { unique: true });
 groupFollowSchema.index({ user: 1, group: 1 });
 
-const GroupFollowModel = TakoProjectDB.model<IGroupFollow>("GroupFollow", groupFollowSchema);
+const GroupFollowModel = KrakenDB.model<IGroupFollow>("GroupFollow", groupFollowSchema);
 
 export { GroupFollowModel };

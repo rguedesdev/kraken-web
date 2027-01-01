@@ -30,6 +30,7 @@ export interface Group {
   country: string;
   countryCode: string;
   countryFlag: string;
+  isThirdParty?: boolean;
   stats: GroupStats;
   followedByMe?: boolean;
   claimableByMe?: boolean;
@@ -196,6 +197,7 @@ export interface ReaderRanking {
 
 const GROUP_FIELDS = `
   id groupImage name description country countryCode countryFlag
+  isThirdParty
   claimableByMe claimPendingByMe supportButtonVisible
   owner { userID username name profilePicture }
   teamMembers { id userID username name profilePicture role addedAt }
@@ -232,13 +234,14 @@ export async function getGroups() {
   return data.groups;
 }
 
-export async function getGroupCatalogPage(limit = 30, after?: Pick<GroupCard, "id" | "name">) {
-  const data = await graphqlRequest<{ groups: GroupCard[] }>(`query GroupCatalogPage($limit: Int!, $afterName: String, $afterID: ID) {
-    groups(limit: $limit, afterName: $afterName, afterID: $afterID) { ${GROUP_CARD_FIELDS} }
+export async function getGroupCatalogPage(limit = 30, after?: Pick<GroupCard, "id" | "name">, search = "") {
+  const data = await graphqlRequest<{ groups: GroupCard[] }>(`query GroupCatalogPage($limit: Int!, $afterName: String, $afterID: ID, $search: String) {
+    groups(limit: $limit, afterName: $afterName, afterID: $afterID, search: $search) { ${GROUP_CARD_FIELDS} }
   }`, {
     limit,
     afterName: after?.name ?? null,
     afterID: after?.id ?? null,
+    search: search.trim() || null,
   });
   return data.groups;
 }
@@ -308,7 +311,7 @@ export async function getChaptersByManga(mangaId: string) {
   return data.chaptersByManga;
 }
 
-export async function reportChapterReadingProgress(chapterID: string, pageIndex: number, token: string) {
+export async function reportChapterReadingProgress(chapterID: string, pageIndex: number, token?: string | null) {
   const data = await graphqlRequest<{ reportChapterReadingProgress: { rewarded: boolean; activeSeconds: number; requiredSeconds: number; balance: number | null } }>(
     `mutation ReportChapterReadingProgress($chapterID: ID!, $pageIndex: Int!) {
       reportChapterReadingProgress(chapterID: $chapterID, pageIndex: $pageIndex) { rewarded activeSeconds requiredSeconds balance }
@@ -330,7 +333,7 @@ export async function reportChapterReadSession(chapterID: string, pageIndex: num
   return data.reportChapterReadSession;
 }
 
-export async function reportChapterPagesToReaderNode(chapterID: string, pageIndexes: number[], token: string) {
+export async function reportChapterPagesToReaderNode(chapterID: string, pageIndexes: number[], token?: string | null) {
   const data = await graphqlRequest<{ reportChapterPagesToReaderNode: number }>(
     `mutation ReportChapterPagesToReaderNode($chapterID: ID!, $pageIndexes: [Int!]!) {
       reportChapterPagesToReaderNode(chapterID: $chapterID, pageIndexes: $pageIndexes)

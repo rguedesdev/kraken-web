@@ -1,8 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  reactCompiler: true,
-  experimental: { cpus: 2 },
+  output: "standalone",
+  reactCompiler: false,
+  experimental: { cpus: 2, useTypeScriptCli: false, webpackBuildWorker: false },
 };
 
 export default nextConfig;

@@ -9,15 +9,17 @@ import { useUser } from "@/context/UserContext";
 import { useToast } from "@/context/ToastContext";
 import { InputComponent } from "../Input/page";
 import styles from "./signincomponent.module.css";
-import { signInSchema } from "@/lib/validation";
+import { signInSchema, twoFactorSignInSchema } from "@/lib/validation";
 import type { z } from "zod";
 
 type SignInValues = z.infer<typeof signInSchema>;
+type TwoFactorValues = z.infer<typeof twoFactorSignInSchema>;
 
 function SignInComponent({ pageTitle }: { pageTitle: string }) {
-  const { signIn } = useUser();
+  const { signIn, completeTwoFactorSignIn } = useUser();
   const { showError } = useToast();
   const [submitting, setSubmitting] = useState(false);
+  const [twoFactor, setTwoFactor] = useState<{ challengeID: string; method: "APP" | "EMAIL" } | null>(null);
   const {
     register,
     handleSubmit,
@@ -26,6 +28,7 @@ function SignInComponent({ pageTitle }: { pageTitle: string }) {
     resolver: zodResolver(signInSchema),
     mode: "onTouched",
   });
+  const twoFactorForm = useForm<TwoFactorValues>({ resolver: zodResolver(twoFactorSignInSchema), defaultValues: { code: "", recoveryCode: "" }, mode: "onTouched" });
 
   async function handleSignIn({ login, password }: SignInValues) {
     if (submitting) return;
@@ -39,12 +42,29 @@ function SignInComponent({ pageTitle }: { pageTitle: string }) {
         requestedNext?.startsWith("/") && !requestedNext.startsWith("//")
           ? requestedNext
           : "/releases";
-      await signIn(login, password, next);
+      const payload = await signIn(login, password, next);
+      if (payload.requiresTwoFactor && payload.challengeID && payload.twoFactorMethod) {
+        setTwoFactor({ challengeID: payload.challengeID, method: payload.twoFactorMethod });
+        setSubmitting(false);
+      }
     } catch (signInError) {
       showError(
         signInError,
         "Não foi possível entrar. Confira seus dados e tente novamente.",
       );
+      setSubmitting(false);
+    }
+  }
+
+  async function handleTwoFactor(values: TwoFactorValues) {
+    if (!twoFactor || submitting) return;
+    setSubmitting(true);
+    try {
+      const requestedNext = new URLSearchParams(window.location.search).get("next");
+      const next = requestedNext?.startsWith("/") && !requestedNext.startsWith("//") ? requestedNext : "/releases";
+      await completeTwoFactorSignIn(twoFactor.challengeID, values.code, values.recoveryCode, next);
+    } catch (error) {
+      showError(error, "Não foi possível validar o segundo fator.");
       setSubmitting(false);
     }
   }
@@ -64,7 +84,12 @@ function SignInComponent({ pageTitle }: { pageTitle: string }) {
           {pageTitle}
         </h1>
 
-        <form
+        {twoFactor ? <form autoComplete="off" onSubmit={twoFactorForm.handleSubmit(handleTwoFactor)} noValidate>
+          <p className={styles.twoFactorMessage}>Digite o código enviado por e-mail ou gerado pelo aplicativo autenticador.</p>
+          <InputComponent inputLabel="Código de segurança" inputType="text" inputName="twoFactorCode" inputID="twoFactorCode" autoComplete="off" inputPlaceholder="000000" inputProps={twoFactorForm.register("code")} error={twoFactorForm.formState.errors.code?.message} />
+          <InputComponent inputLabel="Código de recuperação (opcional)" inputType="text" inputName="recoveryCode" inputID="recoveryCode" autoComplete="off" inputPlaceholder="xxxxxx-xxxxxx" inputProps={twoFactorForm.register("recoveryCode")} error={twoFactorForm.formState.errors.recoveryCode?.message} />
+          <button className={styles.signInBtn} disabled={submitting}>{submitting ? "Validando…" : "Validar código"}</button>
+        </form> : <form
           autoComplete="off"
           onSubmit={handleSubmit(handleSignIn)}
           noValidate
@@ -85,7 +110,7 @@ function SignInComponent({ pageTitle }: { pageTitle: string }) {
             inputType="password"
             inputName="password"
             inputID="password"
-            autoComplete="off"
+            autoComplete="new-password"
             inputPlaceholder="Digite sua senha"
             error={errors.password?.message}
             inputProps={register("password")}
@@ -98,7 +123,8 @@ function SignInComponent({ pageTitle }: { pageTitle: string }) {
             )}
             {submitting ? "Entrando…" : "Entrar"}
           </button>
-        </form>
+        </form>}
+        <p className={styles.switchAuth}><Link href="/forgot-password">Esqueci minha senha</Link></p>
         <p className={styles.switchAuth}>
           Ainda não tem uma conta? <Link href="/signup">Cadastre-se</Link>
         </p>

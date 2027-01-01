@@ -5,6 +5,8 @@ import { WalletService } from "../wallet/service";
 
 const commentResolvers = {
   Query: {
+    comment: async (_: unknown, { id }: { id: string }, context: any) =>
+      CommentService.getById(id, context?.user?.id ?? context?.userID ?? context?.user?._id?.toString()),
     chapterComments: async (_: unknown, args: any, context: any) =>
       CommentService.listChapterComments(
         args.chapterId,
@@ -42,6 +44,18 @@ const commentResolvers = {
     toggleCommentLike: async (_: unknown, args: any, context: any) => {
       const userID = requireAuthenticated(context);
       return CommentService.toggleLike(args.commentId, userID);
+    },
+    setCommentReaction: async (_: unknown, args: any, context: any) => {
+      const userID = requireAuthenticated(context);
+      return CommentService.setReaction(args.commentId, args.reaction ?? null, userID);
+    },
+    sendCommentPoints: async (_: unknown, args: any, context: any) => {
+      const userID = requireAuthenticated(context);
+      return CommentService.sendPoints(args.commentId, args.amount, args.idempotencyKey, userID);
+    },
+    sendCommentAsset: async (_: unknown, args: any, context: any) => {
+      const userID = requireAuthenticated(context);
+      return CommentService.sendAsset(args.commentId, args.asset, args.amount, args.idempotencyKey, userID);
     },
   },
   CommentAuthor: {

@@ -39,7 +39,6 @@ function ReleaseCarousel({ chapters }: { chapters: LatestChapter[] }) {
       <div className={styles.feature}>
         <MediaImage key={`cover-${active.manga}`} className={styles.cover} source={active.mangaInfo.mangaCover} alt={`Capa de ${active.mangaInfo.title}`} />
         <div key={`info-${active.manga}`} className={styles.info}>
-          <span className={styles.eyebrow}>DESTAQUE RECENTE</span>
           <h1>{active.mangaInfo.title}</h1>
           <p className={styles.description}>{active.mangaInfo.description}</p>
           {active.mangaInfo.genders.length > 0 && <ul className={styles.genres} aria-label="Gêneros">

@@ -59,7 +59,7 @@ function StatusPage() {
         <section className={styles.panel} aria-labelledby="status-title">
           <div className={styles.heading}>
             <span className={styles.eyebrow}><RiServerLine aria-hidden="true" /> STATUS DO SISTEMA</span>
-            <h1 id="status-title">Status do Tako Project</h1>
+            <h1 id="status-title">Status do Kraken</h1>
             <p>Acompanhe a disponibilidade dos serviços da plataforma. As informações são atualizadas a cada 30 segundos.</p>
           </div>
 

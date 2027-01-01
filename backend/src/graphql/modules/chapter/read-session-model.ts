@@ -1,6 +1,6 @@
 import { Schema, Types } from "mongoose";
 
-import { TakoProjectDB } from "../../../plugins/mongoose";
+import { KrakenDB } from "../../../plugins/mongoose";
 
 interface IChapterReadSession {
   user?: Types.ObjectId | null;
@@ -20,6 +20,6 @@ const readSessionSchema = new Schema<IChapterReadSession>({
 
 readSessionSchema.index({ user: 1, chapter: 1, sessionID: 1 }, { unique: true });
 
-const ChapterReadSessionModel = TakoProjectDB.model<IChapterReadSession>("ChapterReadSession", readSessionSchema);
+const ChapterReadSessionModel = KrakenDB.model<IChapterReadSession>("ChapterReadSession", readSessionSchema);
 
 export { ChapterReadSessionModel };

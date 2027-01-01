@@ -1,6 +1,6 @@
 import { Schema, Types } from "mongoose";
 
-import { TakoProjectDB } from "../../../plugins/mongoose";
+import { KrakenDB } from "../../../plugins/mongoose";
 
 const GROUP_CLAIM_STATUSES = ["PENDING", "APPROVED", "REJECTED"] as const;
 
@@ -36,7 +36,7 @@ groupClaimSchema.index(
   { unique: true, partialFilterExpression: { status: "PENDING" } },
 );
 
-const GroupClaimModel = TakoProjectDB.model<IGroupClaim>("GroupClaim", groupClaimSchema);
+const GroupClaimModel = KrakenDB.model<IGroupClaim>("GroupClaim", groupClaimSchema);
 
 export { GroupClaimModel };
 export type { IGroupClaim };

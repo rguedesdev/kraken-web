@@ -25,6 +25,28 @@ export const signInSchema = z.object({
   password: z.string().min(1, "Informe sua senha.").max(120, "A senha deve ter no máximo 120 caracteres.").refine((value) => new TextEncoder().encode(value).length <= 72, "A senha é muito longa para o mecanismo de segurança utilizado."),
 }).strict();
 
+const securityCodeSchema = z.object({
+  code: z.string().trim().regex(/^\d{6}$/, "Informe um código de 6 dígitos."),
+}).strict();
+
+export const disableTwoFactorSchema = z.object({
+  password: z.string().min(1, "Informe sua senha atual."),
+  code: z.string().trim().regex(/^\d{6}$/, "Informe um código de 6 dígitos.").optional().or(z.literal("")),
+}).strict();
+
+export const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1, "Informe sua senha atual."),
+  newPassword: signUpSchema.shape.password,
+  confirmPassword: z.string().min(1, "Confirme a nova senha."),
+  twoFactorCode: z.string().trim().regex(/^\d{6}$/, "Informe um código de 6 dígitos.").optional().or(z.literal("")),
+}).strict().refine((data) => data.newPassword === data.confirmPassword, { message: "As senhas não coincidem.", path: ["confirmPassword"] });
+
+export const passwordResetRequestSchema = z.object({ login: signInSchema.shape.login }).strict();
+export const resetPasswordSchema = z.object({ token: z.string().min(1, "Link de recuperação inválido."), newPassword: signUpSchema.shape.password, confirmPassword: z.string().min(1, "Confirme a nova senha."), twoFactorCode: z.string().trim().regex(/^\d{6}$/, "Informe um código de 6 dígitos.").optional().or(z.literal("")) }).strict().refine((data) => data.newPassword === data.confirmPassword, { message: "As senhas não coincidem.", path: ["confirmPassword"] });
+export const twoFactorSignInSchema = z.object({ code: z.string().trim().regex(/^\d{6}$/, "Informe um código de 6 dígitos.").optional().or(z.literal("")), recoveryCode: z.string().trim().optional() }).strict().refine((data) => Boolean(data.code || data.recoveryCode), { message: "Informe o código de segurança.", path: ["code"] });
+
+export { securityCodeSchema };
+
 const profileUrlSchema = (label: string, hosts?: string[]) => z.string().trim().max(500, `${label}: o link deve ter no máximo 500 caracteres.`)
   .transform((value) => value || null)
   .refine((value) => {
@@ -85,6 +107,31 @@ export const mangaInputSchema = z.object({
   malId: z.number().int().positive().optional(),
   translationLanguage: z.string().trim().min(2).max(80).optional(),
   mangaCoverID: z.string().regex(/^[a-f\d]{24}$/i, "Capa inválida.").optional(),
+}).strict();
+
+export const scanSearchSchema = z.object({
+  search: z.string().trim().max(120, "A busca deve ter no máximo 120 caracteres.").refine((value) => !/[<>]/.test(value), "A busca contém caracteres inválidos."),
+}).strict();
+
+const claimHttpsUrl = (label: string, hosts?: string[]) => z.string().trim().max(500, `${label}: o link pode ter no máximo 500 caracteres.`)
+  .transform((value) => value || null)
+  .refine((value) => {
+    if (!value) return true;
+    try {
+      const url = new URL(value);
+      return url.protocol === "https:" && !url.username && !url.password
+        && (!hosts || hosts.some((host) => url.hostname === host || url.hostname.endsWith(`.${host}`)));
+    } catch { return false; }
+  }, `${label}: informe uma URL HTTPS válida.`);
+
+export const groupClaimSchema = z.object({
+  contactEmail: z.string().trim().email("Informe um e-mail válido.").max(254),
+  site: claimHttpsUrl("Site"),
+  instagram: claimHttpsUrl("Instagram", ["instagram.com"]),
+  discord: claimHttpsUrl("Discord", ["discord.gg", "discord.com", "discordapp.com"]),
+  telegram: claimHttpsUrl("Telegram", ["t.me", "telegram.me", "telegram.org"]),
+  x: claimHttpsUrl("X / Twitter", ["x.com", "twitter.com"]),
+  proof: z.string().trim().min(30, "Descreva as provas com pelo menos 30 caracteres.").max(4000),
 }).strict();
 
 export function firstValidationMessage(error: unknown, fallback = "Confira os dados informados e tente novamente.") {

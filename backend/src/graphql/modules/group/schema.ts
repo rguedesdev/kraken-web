@@ -1,10 +1,11 @@
 const groupTypeDefs = /* GraphQL */ `
   ### ROOT TYPES ###
   extend type Query {
-    groups(limit: Int, afterName: String, afterID: ID): [Group!]!
+    groups(limit: Int, afterName: String, afterID: ID, search: String): [Group!]!
     group(id: ID!): Group
     groupTeamCandidates(groupID: ID!, search: String!): [GroupTeamCandidate!]!
     groupClaims: [GroupClaim!]!
+    groupStorageTransfers: [GroupStorageTransfer!]!
     countries: [Country!]!
   }
 
@@ -16,6 +17,8 @@ const groupTypeDefs = /* GraphQL */ `
     removeGroupTeamMember(groupID: ID!, memberID: ID!): Boolean!
     createGroupClaim(data: CreateGroupClaimInput!): GroupClaim!
     reviewGroupClaim(id: ID!, approve: Boolean!, note: String): GroupClaim!
+    finishGroupStorageTransfer(id: ID!, error: String): GroupStorageTransfer!
+    finishGroupStorageCleanup(id: ID!, error: String): GroupStorageTransfer!
   }
 
   ### MAIN TYPES ###
@@ -29,6 +32,8 @@ const groupTypeDefs = /* GraphQL */ `
     country: String!
     countryCode: String!
     countryFlag: String!
+    isThirdParty: Boolean!
+    translationLanguage: String!
     stats: GroupStats!
     followedByMe: Boolean!
     claimableByMe: Boolean!
@@ -108,6 +113,21 @@ const groupTypeDefs = /* GraphQL */ `
     createdAt: String!
     reviewNote: String
   }
+  type GroupStorageTransferItem {
+    cid: String!
+    telegramUrl: String
+  }
+  type GroupStorageTransfer {
+    id: ID!
+    groupID: ID!
+    groupName: String!
+    direction: String!
+    status: String!
+    items: [GroupStorageTransferItem!]!
+    lastError: String
+    createdAt: String!
+    updatedAt: String!
+  }
 
   ### INPUTS ###
   input CreateGroupInput {
@@ -115,6 +135,7 @@ const groupTypeDefs = /* GraphQL */ `
     name: String!
     description: String!
     countryCode: String!
+    isThirdParty: Boolean
     socialMedias: SocialMediasInput
   }
   input UpdateGroupInput { name: String description: String countryCode: String groupImageID: ID removeImage: Boolean socialMedias: SocialMediasInput }

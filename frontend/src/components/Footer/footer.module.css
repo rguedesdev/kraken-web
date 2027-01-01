@@ -55,7 +55,8 @@
 }
 
 .socialLinks button,
-.socialLinks a {
+.socialLinks a,
+.socialLinks > span {
   display: inline-flex;
   width: 34px;
   height: 34px;
@@ -84,6 +85,12 @@
 
 .socialDiscord:hover { background: #5865f2; }
 .socialTelegram:hover { background: #1185fe; }
+
+.socialDisabled { position: relative; cursor: default !important; opacity: 1; }
+.socialDisabled:hover { border-color: rgb(255 255 255 / 26%); color: rgb(255 255 255 / 88%); background: rgb(255 255 255 / 10%); }
+.socialTooltip { border-color: rgb(96 165 250 / 55%) !important; }
+.socialTooltip::after { border-right-color: rgb(96 165 250 / 55%) !important; border-bottom-color: rgb(96 165 250 / 55%) !important; }
+.socialDisabled:hover .socialTooltip { opacity: 1; visibility: visible; }
 
 .socialLinks button:hover,
 .socialLinks a:hover { color: #fff; }

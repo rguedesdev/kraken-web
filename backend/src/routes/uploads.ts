@@ -21,7 +21,7 @@ export async function registerUploadRoutes(app: FastifyInstance) {
   await app.register(multipart, { limits: { files: 1, fields: 0, fileSize: TELEGRAM_PAGE_MAX_BYTES } });
 
   app.post("/uploads/chapter-pages/telegram", async (request, reply) => {
-    const user = authenticateRequest(request);
+    const user = await authenticateRequest(request);
     if (!user) return reply.code(401).send({ error: "Usuário não autenticado." });
     const baseUrl = process.env.TG_FILESTREAM_URL?.replace(/\/$/, "");
     const uploadToken = process.env.TG_FILESTREAM_UPLOAD_TOKEN;
@@ -66,7 +66,7 @@ export async function registerUploadRoutes(app: FastifyInstance) {
   });
 
   app.post("/uploads/images", async (request, reply) => {
-    const user = authenticateRequest(request);
+    const user = await authenticateRequest(request);
     if (!user) return reply.code(401).send({ error: "Usuário não autenticado." });
     const purpose = (request.query as { purpose?: string }).purpose as MediaPurpose;
     if (!MEDIA_PURPOSES.includes(purpose)) return reply.code(400).send({ error: "Finalidade inválida." });
@@ -123,7 +123,7 @@ export async function registerUploadRoutes(app: FastifyInstance) {
   });
 
   app.delete("/uploads/images/:id", async (request, reply) => {
-    const user = authenticateRequest(request);
+    const user = await authenticateRequest(request);
     if (!user) return reply.code(401).send();
     const ok = await MediaService.deleteUnattached((request.params as { id: string }).id, user.id);
     return reply.code(ok ? 204 : 404).send();

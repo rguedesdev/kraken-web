@@ -26,10 +26,142 @@
   color: #93c5fd;
 }
 
+.searchForm {
+  margin-bottom: 26px;
+}
+
+.searchField {
+  display: grid;
+  gap: 8px;
+}
+
+.searchInputWrap {
+  position: relative;
+}
+
+.searchField input {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 48px 10px 42px;
+  border: 1px solid #ffffff2b;
+  border-radius: 10px;
+  background: #303341;
+  color: #fff;
+  font: inherit;
+}
+
+.searchField input:focus-visible {
+  outline: none;
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 3px rgb(96 165 250 / 18%);
+}
+
+.searchIcon {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  width: 17px;
+  height: 17px;
+  color: #aeb3c1;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.searchShortcut {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  display: grid;
+  width: 25px;
+  height: 25px;
+  place-items: center;
+  border: 1px solid #ffffff2b;
+  border-radius: 6px;
+  background: #282a36;
+  color: #c1c4ce;
+  font: inherit;
+  font-size: .78rem;
+  transform: translateY(-50%);
+}
+
+.searchError {
+  color: #fca5a5;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .scansGrid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
   gap: 12px;
+}
+
+.emptyState {
+  display: flex;
+  min-height: 100px;
+  align-items: center;
+  gap: 15px;
+  margin: 0 0 24px;
+  padding: 20px 22px;
+  border: 1px solid rgb(255 255 255 / 8%);
+  border-radius: 12px;
+  background: var(--card-bg-color, #343746);
+  box-shadow: 0 8px 22px rgb(0 0 0 / 10%);
+}
+
+.emptyIcon {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 8%);
+  border-radius: 12px;
+  background: rgb(255 255 255 / 5%);
+  color: var(--text-secondary, #b8bdca);
+}
+
+.emptyIcon svg {
+  width: 25px;
+  height: 25px;
+}
+
+.emptyCopy h3 {
+  margin: 0 0 5px;
+  color: var(--text-primary, #fff);
+  font-size: .98rem;
+  font-weight: 650;
+}
+
+.emptyCopy p {
+  margin: 0;
+  color: var(--text-secondary, #b8bdca);
+  font-size: .92rem;
+  line-height: 1.55;
+}
+
+@media (max-width: 480px) {
+  .emptyState {
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .emptyIcon {
+    width: 40px;
+    height: 40px;
+    flex-basis: 40px;
+  }
 }
 
 .virtualSpacer {

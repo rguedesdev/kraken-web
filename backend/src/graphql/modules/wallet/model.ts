@@ -1,9 +1,9 @@
 import { Schema, Types } from "mongoose";
-import { TakoProjectDB } from "../../../plugins/mongoose";
+import { KrakenDB } from "../../../plugins/mongoose";
 
 interface IWalletTransaction {
   key: string;
-  type: "CHAPTER_REWARD" | "SHOP_PURCHASE";
+  type: "CHAPTER_REWARD" | "SHOP_PURCHASE" | "COMMENT_TIP";
   amount: number;
   description: string;
   itemId?: string | null;
@@ -22,7 +22,7 @@ interface IUserWallet {
 
 const transactionSchema = new Schema<IWalletTransaction>({
   key: { type: String, required: true },
-  type: { type: String, enum: ["CHAPTER_REWARD", "SHOP_PURCHASE"], required: true },
+  type: { type: String, enum: ["CHAPTER_REWARD", "SHOP_PURCHASE", "COMMENT_TIP"], required: true },
   amount: { type: Number, required: true },
   description: { type: String, required: true },
   itemId: { type: String, default: null },
@@ -39,5 +39,5 @@ const walletSchema = new Schema<IUserWallet>({
   transactions: { type: [transactionSchema], default: [] },
 }, { timestamps: true });
 
-const UserWalletModel = TakoProjectDB.model<IUserWallet>("UserWallet", walletSchema);
+const UserWalletModel = KrakenDB.model<IUserWallet>("UserWallet", walletSchema);
 export { UserWalletModel };

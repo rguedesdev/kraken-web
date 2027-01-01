@@ -1,5 +1,5 @@
 import { ACCOUNT_TYPES, UserModel } from "../graphql/modules/user/model";
-import { TakoProjectDB } from "../plugins/mongoose";
+import { KrakenDB } from "../plugins/mongoose";
 
 async function setAccountRole() {
   const username = process.argv[2]?.trim().toLowerCase();
@@ -25,5 +25,5 @@ setAccountRole()
     process.exitCode = 1;
   })
   .finally(async () => {
-    await TakoProjectDB.close();
+    await KrakenDB.close();
   });

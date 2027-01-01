@@ -1,0 +1,16 @@
+.wrapper { position: relative; display: flex; align-items: center; }
+.trigger { position: relative; display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid #ffffff28; border-radius: 10px; color: #e7e8ed; background: #ffffff0d; cursor: pointer; font-size: 1.05rem; }
+.trigger:hover { background: #ffffff1a; }
+.badge { position: absolute; top: -5px; right: -5px; min-width: 18px; padding: 2px 4px; border-radius: 999px; color: #fff; background: #3b82f6; font-size: .62rem; font-weight: 800; line-height: 1.2; text-align: center; }
+.panel { position: absolute; z-index: 20; top: calc(100% + 12px); right: 0; width: 320px; overflow: hidden; border: 1px solid #ffffff28; border-radius: 14px; background: #0b55b8; box-shadow: 0 16px 40px #001a3d66; }
+.panelHeader { display: flex; align-items: center; justify-content: space-between; padding: 13px 15px; border-bottom: 1px solid #ffffff1a; color: #fff; }
+.panelHeader span { color: #bfdbfe; font-size: .72rem; }
+.item { display: flex; flex-direction: column; gap: 3px; padding: 11px 15px; color: #e7e8ed; text-decoration: none; border-bottom: 1px solid #ffffff12; }
+.item:hover, .unread { background: #ffffff12; }
+.item strong { font-size: .8rem; }
+.item span { color: #dbeafe; font-size: .75rem; line-height: 1.35; }
+.item time { color: #a9c7e8; font-size: .65rem; }
+.empty { margin: 0; padding: 24px 15px; color: #dbeafe; font-size: .8rem; text-align: center; }
+.markAll { width: 100%; padding: 10px; border: 0; color: #bfdbfe; background: transparent; cursor: pointer; font-size: .74rem; }
+.markAll:hover { background: #ffffff12; }
+@media (max-width: 600px) { .panel { position: fixed; top: 70px; right: 10px; left: 10px; width: auto; } }

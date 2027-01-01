@@ -1,6 +1,6 @@
 import { Schema, Types } from "mongoose";
 
-import { TakoProjectDB } from "../../../plugins/mongoose";
+import { KrakenDB } from "../../../plugins/mongoose";
 
 interface IMangaLibraryEntry {
   user: Types.ObjectId;
@@ -19,6 +19,6 @@ const mangaLibraryEntrySchema = new Schema<IMangaLibraryEntry>(
 mangaLibraryEntrySchema.index({ user: 1, manga: 1 }, { unique: true });
 mangaLibraryEntrySchema.index({ user: 1, createdAt: -1 });
 
-const MangaLibraryEntryModel = TakoProjectDB.model<IMangaLibraryEntry>("MangaLibraryEntry", mangaLibraryEntrySchema);
+const MangaLibraryEntryModel = KrakenDB.model<IMangaLibraryEntry>("MangaLibraryEntry", mangaLibraryEntrySchema);
 
 export { MangaLibraryEntryModel };

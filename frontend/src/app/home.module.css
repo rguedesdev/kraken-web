@@ -193,7 +193,7 @@
 .availabilityNode > .fileChips { justify-content: center; }
 .offlineStatus,
 .onlineStatus { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; font-size: .78rem; }
-.offlineStatus { color: #d5979b; }
+.offlineStatus { color: #93c5fd; }
 .onlineStatus { color: #83c9a8; }
 .offlineStatus svg,
 .onlineStatus svg { font-size: .78rem; }

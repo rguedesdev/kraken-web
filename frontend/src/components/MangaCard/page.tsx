@@ -2,17 +2,15 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { GiEvilBook } from "react-icons/gi";
 import { HiOutlineBookOpen } from "react-icons/hi2";
-import { RiQuillPenLine } from "react-icons/ri";
-import { TbProgressCheck } from "react-icons/tb";
 import { FiSearch } from "react-icons/fi";
 import { ImMakeGroup } from "react-icons/im";
 import { MdOutlineSearchOff } from "react-icons/md";
 
-import { formatMangakaName, getMangaCatalogPage, groupPath, mangaPath, splitMangakaNames, type GroupCard, type MangaCardData, type MangaTranslation } from "@/lib/catalog";
+import { getMangaCatalogPage, groupPath, type GroupCard, type MangaCardData, type MangaTranslation } from "@/lib/catalog";
 import { useUser } from "@/context/UserContext";
 import { MediaImage } from "@/components/MediaImage/page";
+import { MangaCardItem } from "@/components/MangaCardItem/page";
 import styles from "./mangacard.module.css";
 
 const CATALOG_PAGE_SIZE = 40;
@@ -308,36 +306,12 @@ function MangaCard({ pageTitle, mangas, groups = [], translations = [], filterab
           {topSpace > 0 && <div className={styles.virtualSpacer} style={{ height: topSpace }} aria-hidden="true" />}
           {visibleMangas.map((manga) => {
             const translation = translations.find((item) => item.mangaID === manga.id);
-            return (
-              <article className={styles.mangaCard} key={manga.id}>
-                <figure aria-hidden="true">
-                  <div className={styles.mangaWraper}>
-                    <MediaImage className={styles.mangaCover} source={manga.mangaCover} alt={`Capa de ${manga.title}`} />
-                  </div>
-                  <figcaption className={styles.mangaInfo}>
-                    <div className={styles.mangaInfoLine}><GiEvilBook size={16} /><span>{manga.title}{showAdultMarker && manga.isAdult ? " · +18" : ""}</span></div>
-                    <hr className={styles.hrFaded} />
-                    <div className={styles.mangaInfoLine}><RiQuillPenLine size={16} /><span>{splitMangakaNames(manga.mangaka).map(formatMangakaName).join(" · ")}</span></div>
-                    {translation && (
-                      <>
-                        <hr className={styles.hrFaded} />
-                        <div className={styles.mangaInfoLine}>
-                          <TbProgressCheck size={16} />
-                          <span>{translation.translationStatus === "COMPLETED" ? "Concluído" : translation.translationStatus === "PAUSED" ? "Pausado" : "Em andamento"}</span>
-                        </div>
-                      </>
-                    )}
-                  </figcaption>
-                </figure>
-                <Link href={mangaPath(manga)} className={styles.cardLink} aria-label={`Abrir ${manga.title}`} />
-                {onRemove && <button className={styles.removeFromLibrary} type="button" aria-label={`Remover ${manga.title} da biblioteca`} title="Remover da biblioteca" onClick={() => onRemove(manga.id)} />}
-              </article>
-            );
+            return <MangaCardItem key={manga.id} manga={manga} translation={translation} showAdultMarker={showAdultMarker} onRemove={onRemove ? () => onRemove(manga.id) : undefined} />;
           })}
           {bottomSpace > 0 && <div className={styles.virtualSpacer} style={{ height: bottomSpace }} aria-hidden="true" />}
         </div>
       ) : catalogIsStale || (infiniteCatalog && catalogLoading) ? (
-        <p className={styles.catalogLoading} role="status">Buscando obras…</p>
+        <div className={styles.catalogLoading} role="status" aria-label="Atualizando resultados"><span className={styles.catalogLoader} aria-hidden="true" /></div>
       ) : filteredGroups.length === 0 && (
         <div className={styles.emptyState} role="status">
           <span className={styles.emptyIcon} aria-hidden="true">
@@ -359,10 +333,10 @@ function MangaCard({ pageTitle, mangas, groups = [], translations = [], filterab
           </div>
         </div>
       )}
-      {infiniteCatalog && (catalogHasMore || catalogLoading || catalogError) && <div ref={catalogSentinelRef} className={styles.catalogFeedStatus} aria-live="polite">
+      {infiniteCatalog && (renderMangas.length > 0 || catalogError) && (catalogHasMore || catalogLoading || catalogError) && <div ref={catalogSentinelRef} className={styles.catalogFeedStatus} aria-live="polite">
         {catalogError
           ? <><span>{catalogError}</span><button type="button" onClick={() => catalogIsStale ? setCatalogRetry((value) => value + 1) : void loadNextCatalogPage()}>Tentar novamente</button></>
-          : catalogLoading ? <span>Carregando mais obras…</span> : null}
+          : catalogLoading ? <span className={styles.catalogLoader} aria-label="Atualizando resultados" /> : null}
       </div>}
     </section>
   );

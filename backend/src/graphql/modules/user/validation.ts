@@ -52,6 +52,13 @@ const signInSchema = z
   })
   .strict();
 
+const twoFactorCodeSchema = z.string().trim().regex(/^\d{6}$/, "Informe um código de 6 dígitos.");
+const passwordConfirmationSchema = z.object({
+  newPassword: passwordSchema,
+  confirmPassword: z.string().min(1, "Confirme a nova senha."),
+}).strict().refine((data) => data.newPassword === data.confirmPassword, { message: "As senhas não coincidem.", path: ["confirmPassword"] });
+const disableTwoFactorSchema = z.object({ password: z.string().min(1, "Informe sua senha atual."), code: twoFactorCodeSchema.nullable().optional() }).strict();
+
 const PROFILE_LINK_DOMAINS: Record<string, string[]> = {
   discord: ["discord.gg", "discord.com", "discordapp.com"],
   telegram: ["t.me", "telegram.me", "telegram.org"],
@@ -120,6 +127,8 @@ function parseOrThrow<T>(schema: z.ZodType<T>, data: unknown): T {
 
 const normalizeSignUp = (data: unknown) => parseOrThrow(signUpSchema, data);
 const normalizeSignIn = (data: unknown) => parseOrThrow(signInSchema, data);
+const normalizePasswordConfirmation = (data: unknown) => parseOrThrow(passwordConfirmationSchema, data);
+const normalizeDisableTwoFactor = (data: unknown) => parseOrThrow(disableTwoFactorSchema, data);
 const normalizeProfileSocialMedias = (data: unknown) => parseOrThrow(profileSocialMediasSchema, data);
 const normalizeProfileTrackers = (data: unknown) => parseOrThrow(profileTrackersSchema, data);
 const normalizeProfileUpdate = (data: unknown) => parseOrThrow(profileUpdateSchema, data);
@@ -127,6 +136,8 @@ const normalizeProfileUpdate = (data: unknown) => parseOrThrow(profileUpdateSche
 export {
   emailSchema,
   normalizeSignIn,
+  normalizePasswordConfirmation,
+  normalizeDisableTwoFactor,
   normalizeSignUp,
   normalizeProfileSocialMedias,
   normalizeProfileTrackers,
@@ -135,4 +146,7 @@ export {
   signInSchema,
   signUpSchema,
   usernameSchema,
+  twoFactorCodeSchema,
+  passwordConfirmationSchema,
+  disableTwoFactorSchema,
 };

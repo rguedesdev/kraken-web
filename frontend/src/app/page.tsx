@@ -19,7 +19,6 @@ import { GrPersonalComputer } from "react-icons/gr";
 import { CgDatabase } from "react-icons/cg";
 import { ImMakeGroup } from "react-icons/im";
 import { MdOutlinePersonOutline } from "react-icons/md";
-import { RiCopperCoinLine } from "react-icons/ri";
 
 import { Navbar } from "@/components/Navbar/page";
 import { Footer } from "@/components/Footer/page";
@@ -655,7 +654,7 @@ function InstitutionalHome() {
               <span>
                 <span>3</span>
               </span>
-              <RiCopperCoinLine />
+              <span className="points-icon" aria-hidden="true">◈</span>
               <p>Pontos poderão ser usados em item decorativos.</p>
             </div>
             <div className={styles.cosmeticExamples}>

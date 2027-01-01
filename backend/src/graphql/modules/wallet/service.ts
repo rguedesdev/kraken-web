@@ -7,7 +7,9 @@ import { UserModel } from "../user/model";
 import { ChapterModel } from "../chapter/model";
 import { MangaModel } from "../manga/model";
 import { UserWalletModel } from "./model";
+import { KrakenDB } from "../../../plugins/mongoose";
 import { SHOP_ITEMS } from "./shop-catalog";
+import { FinanceService } from "../finance/service";
 
 function encryptionKey() {
   const configured = process.env.POINTS_ENCRYPTION_KEY;
@@ -44,11 +46,48 @@ async function createWallet(userID: string) {
 }
 
 class WalletService {
+  static async transferPoints(senderID: string, recipientID: string, amount: number, commentID: string, idempotencyKey: string) {
+    const sender = parseObjectID(senderID, "Remetente");
+    const recipient = parseObjectID(recipientID, "Destinatário");
+    if (sender.toString() === recipient.toString()) throw graphQLError("Você não pode enviar pontos para si mesmo.", "BAD_USER_INPUT");
+    if (!Number.isSafeInteger(amount) || amount <= 0) throw graphQLError("A quantidade de Otaku Points deve ser um inteiro maior que zero.", "BAD_USER_INPUT");
+    if (!idempotencyKey || idempotencyKey.length > 120) throw graphQLError("Chave de idempotência inválida.", "BAD_USER_INPUT");
+    const [existingSender, existingRecipient] = await Promise.all([
+      UserWalletModel.findOne({ user: sender }),
+      UserWalletModel.findOne({ user: recipient }),
+    ]);
+    const senderWallet = existingSender ?? await createWallet(sender);
+    const recipientWallet = existingRecipient ?? await createWallet(recipient);
+    if (!senderWallet || !recipientWallet) throw new Error("Não foi possível inicializar as carteiras.");
+    if (senderWallet.transactions.some((transaction) => transaction.key === idempotencyKey)) return { id: idempotencyKey, amount };
+    const currentSenderBalance = decryptBalance(senderWallet.encryptedBalance);
+    if (currentSenderBalance < amount) throw graphQLError("Saldo insuficiente de Otaku Points.", "BAD_USER_INPUT");
+    const currentRecipientBalance = decryptBalance(recipientWallet.encryptedBalance);
+    const now = new Date();
+    const transactionDescription = "Envio de Otaku Points";
+    const receivedTransactionDescription = "Recebimento de Otaku Points";
+    const senderChanged = await UserWalletModel.updateOne(
+      { _id: senderWallet._id, revision: senderWallet.revision },
+      { $set: { encryptedBalance: encryptBalance(currentSenderBalance - amount), updatedAt: now }, $inc: { revision: 1 }, $push: { transactions: { $each: [{ key: idempotencyKey, type: "COMMENT_TIP", amount: -amount, description: transactionDescription, itemId: commentID, createdAt: now }], $position: 0, $slice: 50 } } },
+    );
+    if (senderChanged.modifiedCount !== 1) throw graphQLError("A carteira mudou durante o envio. Tente novamente.", "CONFLICT");
+    const recipientChanged = await UserWalletModel.updateOne(
+      { _id: recipientWallet._id, revision: recipientWallet.revision },
+      { $set: { encryptedBalance: encryptBalance(currentRecipientBalance + amount), updatedAt: now }, $inc: { revision: 1 }, $push: { transactions: { $each: [{ key: `${idempotencyKey}:received`, type: "COMMENT_TIP", amount, description: receivedTransactionDescription, itemId: commentID, createdAt: now }], $position: 0, $slice: 50 } } },
+    );
+    if (recipientChanged.modifiedCount !== 1) throw graphQLError("A carteira do destinatário mudou durante o envio. Tente novamente.", "CONFLICT");
+    return { id: idempotencyKey, amount };
+  }
+
   static async getWallet(userID: string) {
     const id = parseObjectID(userID, "Usuário");
     const wallet = await UserWalletModel.findOne({ user: id }).lean() ?? await createWallet(id);
     if (!wallet) throw new Error("Não foi possível carregar a carteira.");
     const legacyMelting = wallet.equipped?.fontStyle === "melting" || (!wallet.equipped?.fontStyle && wallet.equipped?.font === "melting");
+    const balance = decryptBalance(wallet.encryptedBalance);
+    // A carteira existente também precisa ter sua conta correspondente no banco financeiro.
+    // O upsert usa $setOnInsert, então não sobrescreve um saldo financeiro já registrado.
+    await FinanceService.initializePointsAccount(userID, balance);
     const transactions = [...(wallet.transactions ?? [])]
       .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
       .slice(0, 50);
@@ -66,7 +105,7 @@ class WalletService {
     const mangaTitles = new Map(mangas.map((manga) => [String(manga._id), manga.title]));
     const chaptersByID = new Map(chapters.map((chapter) => [String(chapter._id), chapter]));
     return {
-      balance: decryptBalance(wallet.encryptedBalance),
+      balance,
       ownedItemIds: wallet.ownedItemIds ?? [],
       equipped: {
         fontStyle: legacyMelting ? undefined : wallet.equipped?.fontStyle ?? wallet.equipped?.font,
@@ -80,8 +119,10 @@ class WalletService {
           : undefined;
         const mangaTitle = chapter ? mangaTitles.get(String(chapter.manga)) : undefined;
         const description = chapter
-          ? `${mangaTitle ? `${mangaTitle} — ` : ""}Capítulo ${chapter.chapterNumber}${chapter.chapterTitle ? ` — ${chapter.chapterTitle}` : ""}`
-          : transaction.description;
+          ? `${mangaTitle ? `${mangaTitle} — ` : ""}Capítulo ${chapter.chapterNumber}`
+          : transaction.type === "CHAPTER_REWARD"
+            ? transaction.description.replace(/( — Capítulo \d+).*/, "$1")
+            : transaction.description;
         return { ...transaction, description, id: transaction.key, createdAt: new Date(transaction.createdAt).toISOString() };
       }),
     };
@@ -128,22 +169,30 @@ class WalletService {
 
   static async rewardChapter(userID: string, chapterID: string, dayKey: string, description = "Leitura concluída") {
     const rewardKey = `${chapterID}:${dayKey}`;
-    return WalletService.changeBalance(userID, 1, {
+    const wallet = await WalletService.getWallet(userID);
+    await FinanceService.initializePointsAccount(userID, wallet.balance);
+    const result = await WalletService.changeBalance(userID, 1, {
       key: rewardKey,
       type: "CHAPTER_REWARD",
       description,
     }, { rewardKey });
+    await FinanceService.recordPointsAdjustment(userID, 1, `chapter-reward:${rewardKey}`, "CHAPTER_REWARD", rewardKey);
+    return result;
   }
 
   static async purchaseItem(userID: string, itemID: string) {
     const item = SHOP_ITEMS.find((candidate) => candidate.id === itemID);
     if (!item) throw graphQLError("Item da loja não encontrado.", "NOT_FOUND");
+    const wallet = await WalletService.getWallet(userID);
+    await FinanceService.initializePointsAccount(userID, wallet.balance);
+    const purchaseKey = `purchase:${new Types.ObjectId().toString()}`;
     const result = await WalletService.changeBalance(userID, -item.price, {
-      key: `purchase:${new Types.ObjectId().toString()}`,
+      key: purchaseKey,
       type: "SHOP_PURCHASE",
       description: item.name,
       itemId: item.id,
     }, { purchaseItemId: item.id });
+    await FinanceService.recordPointsAdjustment(userID, -item.price, `shop-purchase:${purchaseKey}`, "SHOP_PURCHASE", item.id);
     return { ...result, purchasedItemId: item.id };
   }
 

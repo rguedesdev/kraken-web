@@ -1,6 +1,6 @@
 import { Schema, Types } from "mongoose";
 
-import { TakoProjectDB } from "../../../plugins/mongoose";
+import { KrakenDB } from "../../../plugins/mongoose";
 
 const ACCOUNT_TYPES = ["MEMBER", "HADES"] as const;
 const PLAN_TYPES = ["FREE", "PREMIUM", "VIP"] as const;
@@ -46,6 +46,15 @@ interface IUserTrackers {
   anidb?: string | null;
 }
 
+type TwoFactorMethod = "APP" | "EMAIL";
+
+interface IUserTwoFactor {
+  enabled: boolean;
+  method?: TwoFactorMethod | null;
+  secretEncrypted?: string | null;
+  recoveryCodeHashes: string[];
+}
+
 interface IUser {
   accountType: AccountType;
   profilePicture?: string | null;
@@ -54,12 +63,14 @@ interface IUser {
   username: string;
   email: string;
   passwordHash: string;
-  /** Legacy bcrypt field kept readable only during the passwordHash migration. */
+  /** Legacy field kept readable only during the passwordHash migration. */
   password?: string;
+  sessionVersion: number;
   subscription: IUserSubscription;
   preferences: { showAdultContent: boolean };
   socialMedias: IUserSocialMedias;
   trackers: IUserTrackers;
+  twoFactor: IUserTwoFactor;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -109,8 +120,16 @@ const trackersSchema = new Schema<IUserTrackers>(
   { _id: false },
 );
 
+const twoFactorSchema = new Schema<IUserTwoFactor>({
+  enabled: { type: Boolean, default: false },
+  method: { type: String, enum: ["APP", "EMAIL"], default: null },
+  secretEncrypted: { type: String, default: null, select: false },
+  recoveryCodeHashes: { type: [String], default: [] },
+}, { _id: false });
+
 const userSchema = new Schema<IUser>(
   {
+    sessionVersion: { type: Number, default: 0, min: 0 },
     accountType: {
       type: String,
       enum: ACCOUNT_TYPES,
@@ -166,11 +185,12 @@ const userSchema = new Schema<IUser>(
     preferences: { type: preferencesSchema, default: () => ({ showAdultContent: false }) },
     socialMedias: { type: socialMediasSchema, default: () => ({}) },
     trackers: { type: trackersSchema, default: () => ({}) },
+    twoFactor: { type: twoFactorSchema, default: () => ({}) },
   },
   { timestamps: true },
 );
 
-const UserModel = TakoProjectDB.model<IUser>("User", userSchema);
+const UserModel = KrakenDB.model<IUser>("User", userSchema);
 
 interface IUserFollow {
   follower: Types.ObjectId;
@@ -186,7 +206,7 @@ const userFollowSchema = new Schema<IUserFollow>(
 );
 userFollowSchema.index({ follower: 1, following: 1 }, { unique: true });
 userFollowSchema.index({ following: 1, follower: 1 });
-const UserFollowModel = TakoProjectDB.model<IUserFollow>("UserFollow", userFollowSchema);
+const UserFollowModel = KrakenDB.model<IUserFollow>("UserFollow", userFollowSchema);
 
 export {
   ACCOUNT_TYPES,

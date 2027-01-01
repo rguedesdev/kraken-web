@@ -30,7 +30,7 @@ export type ShopInventory = {
 
 export type ShopTransaction = {
   id: string;
-  type: "CHAPTER_REWARD" | "SHOP_PURCHASE";
+  type: "CHAPTER_REWARD" | "SHOP_PURCHASE" | "COMMENT_TIP";
   itemId: string;
   itemName: string;
   amount: number;
@@ -43,7 +43,7 @@ export const PROFILE_COLOR_STYLES = [
   {
     id: "quentes",
     name: "Cores quentes",
-    gradient: "linear-gradient(90deg, #ff4500, #ff007f, #ffaa00, #ff4500)",
+    gradient: "linear-gradient(90deg, #3b82f6, #60a5fa, #93c5fd, #3b82f6)",
   },
   {
     id: "frias",

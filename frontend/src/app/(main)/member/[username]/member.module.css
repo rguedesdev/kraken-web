@@ -123,7 +123,7 @@
 .followButton:disabled { opacity: 0.6; cursor: wait; }
 .followButton.following { border-color: rgb(255 255 255 / 20%); background: rgb(255 255 255 / 7%); color: #e1e2e8; }
 .followButton svg { font-size: 15px; }
-.followError { color: #ff9bad; }
+.followError { color: #93c5fd; }
 
 .publicInfo { padding: 28px 34px 34px; }
 .publicInfo h2 { margin: 0 0 7px; font-size: 1.12rem; }
@@ -160,7 +160,7 @@
 .showMoreButton { justify-self: center; min-height: 34px; margin-top: 4px; padding: 7px 16px; border: 1px solid rgb(255 255 255 / 13%); border-radius: 7px; background: rgb(255 255 255 / 4%); color: #e1e2e8; font: inherit; font-size: 0.78rem; font-weight: 700; cursor: pointer; transition: border-color 150ms ease, background-color 150ms ease; }
 .showMoreButton:hover { border-color: rgb(59 130 246 / 40%); background: rgb(59 130 246 / 8%); }
 .showMoreButton:disabled { opacity: 0.6; cursor: wait; }
-.recentError { margin: 0; color: #ff9bad; font-size: 0.78rem; }
+.recentError { margin: 0; color: #93c5fd; font-size: 0.78rem; }
 .recentMangas { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 9px; }
 .recentManga { display: flex; min-width: 0; align-items: center; gap: 10px; padding: 8px; border: 1px solid rgb(255 255 255 / 8%); border-radius: 9px; background: rgb(255 255 255 / 3%); color: inherit; cursor: pointer; text-decoration: none; transition: border-color 150ms ease, background-color 150ms ease; }
 .recentManga:hover { border-color: rgb(59 130 246 / 35%); background: rgb(255 255 255 / 5%); }

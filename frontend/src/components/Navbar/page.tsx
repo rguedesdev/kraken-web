@@ -3,18 +3,15 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { FaRegBell } from "react-icons/fa";
 import { FiLogIn, FiLogOut, FiSettings } from "react-icons/fi";
-import { BsBackpack2 } from "react-icons/bs";
 import { MdMenu, MdOutlinePersonOutline } from "react-icons/md";
 import { HiOutlineBookOpen } from "react-icons/hi2";
-import { LuSquareLibrary } from "react-icons/lu";
-import { LuAppWindowMac } from "react-icons/lu";
 import { ImMakeGroup } from "react-icons/im";
 import { PiNotePencil, PiRanking } from "react-icons/pi";
-import { BiDonateHeart } from "react-icons/bi";
-import { RiArrowDownSLine, RiGalleryView, RiStore3Line } from "react-icons/ri";
+import { TbApps } from "react-icons/tb";
+import { RiArrowDownSLine, RiGalleryView, RiShieldKeyholeLine, RiStore3Line } from "react-icons/ri";
 import { IoWalletOutline } from "react-icons/io5";
+import { NotificationBell } from "@/components/NotificationBell/page";
 
 import { useShopInventory } from "@/hooks/useShopInventory";
 import { SHOP_ITEMS } from "@/lib/otamart";
@@ -142,9 +139,9 @@ function Navbar() {
             <RiStore3Line />
             <span>OtaMart</span>
           </Link>
-          <Link href="/donate">
-            <BiDonateHeart />
-            <span>Apoie</span>
+          <Link href="/more">
+            <TbApps />
+            <span>Mais</span>
           </Link>
         </div>
 
@@ -165,8 +162,7 @@ function Navbar() {
               <Link role="menuitem" href="/mangas" onClick={() => setMobileMenuOpen(false)}><HiOutlineBookOpen /> Mangas</Link>
               <Link role="menuitem" href="/scans" onClick={() => setMobileMenuOpen(false)}><ImMakeGroup className={styles.scanIcon} /> Scans</Link>
               <Link role="menuitem" href="/rankings" onClick={() => setMobileMenuOpen(false)}><PiRanking /> Rankings</Link>
-              <Link role="menuitem" href="/otamart" onClick={() => setMobileMenuOpen(false)}><RiStore3Line /> OtaMart</Link>
-              <Link role="menuitem" href="/donate" onClick={() => setMobileMenuOpen(false)}><BiDonateHeart /> Apoie</Link>
+              <Link role="menuitem" href="/more" onClick={() => setMobileMenuOpen(false)}><TbApps /> Mais</Link>
             </div>
           )}
         </div>
@@ -179,6 +175,7 @@ function Navbar() {
             />
           ) : authenticatedUser ? (
             <>
+              <NotificationBell />
               <div className={styles.userMenu} ref={menuRef}>
                 <button
                   className={styles.userTrigger}
@@ -270,9 +267,6 @@ function Navbar() {
                 </button>
                 {menuOpen && (
                   <div className={styles.dropdown} role="menu">
-                    <button role="menuitem" disabled>
-                      <FaRegBell /> Notificações <small>Em breve</small>
-                    </button>
                     <Link
                       role="menuitem"
                       href={`/profile/${authenticatedUser.username}`}
@@ -285,33 +279,18 @@ function Navbar() {
                     </Link>
                     <Link
                       role="menuitem"
-                      href="/library"
-                      onClick={() => setMenuOpen(false)}
-                    >
-                      <LuSquareLibrary className={styles.libraryMenuIcon} />{" "}
-                      Minha biblioteca
-                    </Link>
-                    <Link
-                      role="menuitem"
-                      href="/inventory"
-                      onClick={() => setMenuOpen(false)}
-                    >
-                      <BsBackpack2 /> Meu inventário
-                    </Link>
-                    <Link
-                      role="menuitem"
-                      href="/download"
-                      onClick={() => setMenuOpen(false)}
-                    >
-                      <LuAppWindowMac className={styles.desktopMenuIcon} /> Kraken Desktop
-                    </Link>
-                    <Link
-                      role="menuitem"
                       href="/wallet"
                       onClick={() => setMenuOpen(false)}
                     >
                       <IoWalletOutline className={styles.walletMenuIcon} />{" "}
                       Wallet
+                    </Link>
+                    <Link
+                      role="menuitem"
+                      href="/security"
+                      onClick={() => setMenuOpen(false)}
+                    >
+                      <RiShieldKeyholeLine className={styles.securityMenuIcon} /> Segurança
                     </Link>
                     <button role="menuitem" type="button" disabled>
                       <FiSettings /> Configurações <small>Em breve</small>

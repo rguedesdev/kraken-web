@@ -1,7 +1,7 @@
 import { ChapterModel } from "../graphql/modules/chapter/model";
-import { TakoProjectDB } from "../plugins/mongoose";
+import { KrakenDB } from "../plugins/mongoose";
 
-await TakoProjectDB.asPromise();
+await KrakenDB.asPromise();
 
 const indexes = await ChapterModel.collection.indexes();
 const legacyGlobalChapterIndex = indexes.find((index) => {
@@ -24,4 +24,4 @@ if (legacyGlobalChapterIndex?.name) {
 await ChapterModel.createIndexes();
 console.log("Índices atuais de capítulos garantidos.");
 
-await TakoProjectDB.close();
+await KrakenDB.close();

@@ -128,6 +128,7 @@
 .accountArea {
   position: relative;
   min-width: 118px;
+  gap: 8px;
   justify-content: flex-end;
 }
 
@@ -298,6 +299,7 @@
 .dropdown .profileMenuIcon { font-size: calc(.86rem + 4px); }
 .dropdown .libraryMenuIcon { font-size: calc(.86rem + 2px); }
 .dropdown .walletMenuIcon { font-size: calc(.86rem + 4px); }
+.dropdown .securityMenuIcon { font-size: calc(.86rem + 2px); }
 .dropdown .desktopMenuIcon { font-size: 1.1rem; }
 
 .dropdown button:hover:not(:disabled),

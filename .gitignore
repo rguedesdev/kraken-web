@@ -1,0 +1,10 @@
+# Configurações locais e segredos de produção
+.env
+.env.*
+
+# Dependências e artefatos
+node_modules/
+frontend/.next/
+backend/src/uploads/
+backend/.uploads/
+*.log

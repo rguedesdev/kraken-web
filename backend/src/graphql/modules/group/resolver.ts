@@ -2,13 +2,14 @@
 import GroupService from "./service";
 import { requireAuthenticated } from "../../../services/auth/authorization";
 import MediaService from "../media/service";
-import { COUNTRIES, getCountry } from "../../../config/countries";
+import { COUNTRIES, getCountry, getCountryLanguage } from "../../../config/countries";
 import { getViewerAccess } from "../../../services/auth/viewer-access";
 import MangaService from "../manga/service";
 import { selectedFieldNames } from "../../selection";
 import { GroupClaimService } from "./claim-service";
 import { GroupTeamService } from "./team-service";
 import { UserModel } from "../user/model";
+import { GroupStorageTransferService } from "./storage-transfer-service";
 
 const groupResolvers = {
   Query: {
@@ -19,6 +20,7 @@ const groupResolvers = {
     groupTeamCandidates: (_: unknown, { groupID, search }: { groupID: string; search: string }, context: any) =>
       GroupTeamService.findCandidates(groupID, search, requireAuthenticated(context)),
     groupClaims: (_: unknown, __: unknown, context: any) => GroupClaimService.getPendingClaims(requireAuthenticated(context)),
+    groupStorageTransfers: (_: unknown, __: unknown, context: any) => GroupStorageTransferService.listForUser(requireAuthenticated(context)),
     countries: () => COUNTRIES,
   },
 
@@ -38,6 +40,10 @@ const groupResolvers = {
       GroupClaimService.createClaim(requireAuthenticated(context), data),
     reviewGroupClaim: (_: unknown, { id, approve, note }: any, context: any) =>
       GroupClaimService.reviewClaim(requireAuthenticated(context), id, approve, note),
+    finishGroupStorageTransfer: (_: unknown, { id, error }: { id: string; error?: string | null }, context: any) =>
+      GroupStorageTransferService.finishIncoming(requireAuthenticated(context), id, error),
+    finishGroupStorageCleanup: (_: unknown, { id, error }: { id: string; error?: string | null }, context: any) =>
+      GroupStorageTransferService.finishCleanup(requireAuthenticated(context), id, error),
   },
   Group: {
     id: (group: any) => String(group.id ?? group._id),
@@ -73,6 +79,8 @@ const groupResolvers = {
     country: (group:any)=>getCountry(group.country)?.name ?? group.country,
     countryCode: (group:any)=>getCountry(group.country)?.code ?? group.country,
     countryFlag: (group:any)=>getCountry(group.country)?.flag ?? "🌍",
+    isThirdParty: (group: any) => group.isThirdParty !== false,
+    translationLanguage: (group: any) => getCountryLanguage(group.country),
   },
   GroupClaim: {
     id: (claim: any) => String(claim.id ?? claim._id),
@@ -84,6 +92,13 @@ const groupResolvers = {
     claimantName: (claim: any) => claim.claimant?.name ?? "Usuário",
     claimantUsername: (claim: any) => claim.claimant?.username ?? "",
     createdAt: (claim: any) => claim.createdAt?.toISOString?.() ?? String(claim.createdAt ?? ""),
+  },
+  GroupStorageTransfer: {
+    id: (transfer: any) => String(transfer.id ?? transfer._id),
+    groupID: (transfer: any) => String(transfer.groupID ?? transfer.group?._id ?? transfer.group),
+    groupName: (transfer: any) => transfer.groupName ?? transfer.group?.name ?? "Grupo",
+    createdAt: (transfer: any) => transfer.createdAt?.toISOString?.() ?? String(transfer.createdAt ?? ""),
+    updatedAt: (transfer: any) => transfer.updatedAt?.toISOString?.() ?? String(transfer.updatedAt ?? ""),
   },
   GroupTeamMember: {
     id: (member: any) => String(member.id ?? member._id),

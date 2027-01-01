@@ -1,0 +1,74 @@
+.security { display: grid; gap: 14px; margin: 0 0 28px; padding: 20px; border: 1px solid #ffffff12; border-radius: 10px; background: #292b36; }.security h2 { font-size: 1rem; }.security > p { color: #aeb3c1; font-size: .8rem; }.twoFactorCard, .passwordCard { display: grid; gap: 12px; padding: 15px; border: 1px solid #ffffff12; border-radius: 9px; background: #22242e; }.security label { display: grid; gap: 6px; color: #c9ccd6; font-size: .78rem; }.security input { min-height: 38px; padding: 8px 10px; border: 1px solid #ffffff1c; border-radius: 7px; background: #1b1d25; color: #fff; font: inherit; }.security button { justify-self: start; min-height: 38px; padding: 0 13px; border: 0; border-radius: 7px; background: #3b82f6; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }.security button:disabled { opacity: .55; cursor: not-allowed; }.setup { display: grid; gap: 10px; }.setupChoice { display: grid; gap: 18px; }.setupPanel, .recoveryPanel { display: grid; justify-items: start; gap: 12px; padding: 16px; border: 1px solid #ffffff12; border-radius: 9px; background: #1f212b; }.setupPanel h3, .recoveryPanel h3 { font-size: .92rem; }.setupPanel p, .recoveryPanel p { color: #aeb3c1; font-size: .78rem; line-height: 1.45; }.stepLabel { color: #60a5fa; font-size: .64rem; font-weight: 800; letter-spacing: .1em; }.qrCode { width: 220px; height: 220px; padding: 8px; border-radius: 8px; background: #fff; }.setupPanel summary { color: #93c5fd; cursor: pointer; font-size: .76rem; }.manualSecret { display: block; margin-top: 8px; color: #93c5fd; overflow-wrap: anywhere; }.recoveryCodeList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }.recoveryCode { display: inline-flex; align-items: center; justify-content: flex-start; gap: 6px; min-height: 42px; padding: 6px 8px; border: 1px solid #3b82f655; border-radius: 8px; background: #172554; color: #dbeafe; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .85rem; font-weight: 700; letter-spacing: .04em; }.recoveryCode span { padding: 4px 7px; border: 1px solid #60a5fa55; border-radius: 5px; background: #1e3a8a; }.recoveryCode b { color: #93c5fd; }.methodOptions { display: flex; gap: 8px; width: max-content; max-width: 100%; }.methodOption, .methodOptionActive { display: grid; flex: 0 1 260px; gap: 5px; min-height: 76px !important; padding: 12px !important; border: 1px solid #ffffff1a !important; border-radius: 8px !important; background: #1b1d25 !important; color: #dfe3ed !important; text-align: left; }.methodOption span, .methodOptionActive span { color: #969cab; font-size: .72rem; font-weight: 400; line-height: 1.35; }.methodOptionActive { border-color: #60a5fa !important; background: #2563eb1c !important; box-shadow: 0 0 0 2px #60a5fa1c; }.message { color: #bfdbfe; font-size: .8rem; }
+.twoFactorHeading { display: flex; width: 100%; align-items: center; justify-content: flex-start; gap: 10px; text-align: left; }.twoFactorHeading > svg { width: 24px; height: 24px; padding: 6px; border: 1px solid #60a5fa33; border-radius: 8px; background: #3b82f61a; color: #60a5fa; }.twoFactorHeading h2 { margin: 0; font-size: 1rem; }.twoFactorStatus { margin-left: auto; padding: 5px 10px; border: 1px solid #ffffff1c; border-radius: 999px; color: #aeb3c1; font-size: .7rem; font-weight: 700; white-space: nowrap; }.twoFactorStatusActive { border-color: #34d39955; background: #34d39914; color: #86efac; }.centeredTwoFactor .twoFactorHeading { justify-content: flex-start; text-align: left; }
+.passwordHeading { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; text-align: left; }.passwordHeading > svg { width: 24px; height: 24px; padding: 6px; border: 1px solid #60a5fa33; border-radius: 8px; background: #3b82f61a; color: #60a5fa; }.passwordHeading h2 { margin: 0; font-size: 1rem; }
+@media (max-width: 600px) { .security { margin-inline: 18px; }.methodOptions { width: 100%; flex-direction: column; }.methodOption, .methodOptionActive { flex-basis: auto; }.recoveryCodeList { grid-template-columns: 1fr; } }
+
+.recoveryPanel { width: 100%; justify-items: center; text-align: center; }
+.recoveryCodeList { width: min(100%, 460px); }
+.recoveryPanel button { justify-self: center; }
+.recoveryCode { justify-content: center; }
+.recoveryPanel button { margin-top: 20px; }
+.recoveryPanel p { margin-bottom: 10px; }
+.recoveryPanel button { width: 160px; }
+.securityLegend { padding: 0 8px; color: #f0eff4; font-size: .9rem; font-weight: 750; }
+.twoFactorCard, .passwordCard { min-inline-size: 0; }
+.passwordForm { width: 100%; }
+.twoFactorFooter { margin: 16px 0 0; color: #aeb3c1; font-size: .8rem; line-height: 1.45; }
+.disableFields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; width: 100%; }
+.disableFields label { min-width: 0; }
+.fieldError { display: inline-flex; align-items: flex-start; gap: 6px; color: #93c5fd; font-size: .72rem; font-weight: 400; }
+.fieldErrorMark { flex: 0 0 auto; }
+.fieldHint { display: block; width: 100%; min-height: 16px; margin: 0; color: #aeb3c1; font-size: .72rem; font-weight: 400; line-height: 1.35; text-align: left; }
+.setupSteps { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; color: #aeb3c1; font-size: .78rem; line-height: 1.45; }.setupSteps svg { flex: 0 0 auto; color: #60a5fa; font-size: .78rem; }
+.fieldErrorHidden { visibility: hidden; }
+.security input:focus-visible { border-color: #60a5fa; outline: none; background: #242630; box-shadow: 0 0 0 3px #60a5fa24; }
+@media (max-width: 600px) { .disableFields { grid-template-columns: 1fr; } }
+.setupPanel { justify-items: center; width: 100%; text-align: center; }
+.setupPanel label { width: min(100%, 360px); text-align: left; }
+.setupPanel button { justify-self: center; }
+.setupSteps { margin-bottom: 16px; }
+.stepLabel { margin-bottom: 10px; }
+.qrCode { width: 180px; height: 180px; margin-bottom: 16px; }
+.manualSecretBox { display: grid; gap: 8px; width: min(100%, 520px); padding: 12px; border: 1px solid #3b82f655; border-radius: 8px; background: #172554; text-align: left; }
+.manualSecretBox > span { color: #bfdbfe; font-size: .78rem; font-weight: 700; }
+.manualSecretRow { position: relative; display: flex; align-items: center; gap: 8px; width: 100%; }
+.manualSecretRow code { flex: 1; min-width: 0; padding: 9px 10px; border: 1px solid #60a5fa55; border-radius: 6px; background: #1e3a8a; color: #dbeafe; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .72rem; overflow-wrap: anywhere; }
+.manualSecretRow button { flex: 0 0 auto; min-width: 78px; }
+.manualSecretRow .copyButton { display: inline-flex; align-items: center; justify-content: center; width: 38px; min-width: 38px; padding: 0; }
+.copyButton svg { width: 17px; height: 17px; }
+.copyFeedback { position: absolute; right: 0; bottom: calc(100% + 8px); z-index: 70; padding: 10px 14px; border: 1px solid #60a5fa55; border-radius: 8px; background: #172554; color: #dbeafe; font-size: .78rem; white-space: nowrap; box-shadow: 0 8px 24px #00000040; }
+.copyFeedbackHidden { display: none; }
+.confirmRow { width: min(100%, 520px); margin-top: 10px; }
+.confirmField { display: grid; min-width: 0; gap: 6px; }
+.confirmField label { display: block; }
+.confirmControls { display: flex; align-items: center; gap: 12px; }
+.confirmInput { display: grid; flex: 1; min-width: 0; gap: 6px; }
+.confirmControls button { flex: 0 0 auto; align-self: start; white-space: nowrap; }
+.passwordFields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.passwordCard > strong { text-align: center; }
+.passwordCard > button { justify-self: center; width: min(100%, 240px); }
+.centeredTwoFactor { justify-items: center; text-align: center; }
+.centeredTwoFactor .setupChoice { justify-items: center; width: 100%; margin-top: 10px; gap: 28px; }
+.centeredTwoFactor .methodOptions { justify-content: center; }
+.centeredTwoFactor .methodOption, .centeredTwoFactor .methodOptionActive { text-align: center; }
+.centeredTwoFactor .setupChoice > button { justify-self: center; width: min(100%, 240px); }
+.setupChoice > button, .setupPanel .confirmControls > button, .setup > button, .passwordCard > button { min-height: 42px; padding: 0 18px; border: 1px solid #60a5fa44; border-radius: 8px; font-size: .86rem; font-weight: 750; }
+.setupChoice > button:hover, .setupPanel .confirmControls > button:hover, .setup > button:hover, .passwordCard > button:hover { background: #3b82f6; }
+@media (max-width: 760px) { .passwordFields { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .manualSecretRow { align-items: stretch; flex-direction: column; }.manualSecretRow button { align-self: flex-start; } }
+
+.twoFactorHeading > svg { width: 40px; height: 40px; padding: 8px; border: 1px solid #60a5fa33; border-radius: 9px; background: #3b82f61a; color: #60a5fa; }
+.passwordHeading > svg { width: 40px; height: 40px; padding: 8px; border: 1px solid #60a5fa33; border-radius: 9px; background: #3b82f61a; color: #60a5fa; }
+.security input:focus-visible { background: #343746 !important; }
+
+.security { background: #242630; }
+.security { margin: 0 0 28px; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.twoFactorCard, .passwordCard { background: #343746; }
+.methodOption, .methodOptionActive { background: #282a36 !important; border-color: #ffffff1c !important; }
+.methodOptionActive { border-color: #60a5fa !important; background: #2563eb1c !important; }
+.security input { background: #282a36; }
+.security input { width: 100%; min-height: 43px; padding: 10px 12px; border: 1px solid #ffffff1c; border-radius: 8px; outline: none; background: #282a36; color: #fff; font: inherit; transition: border-color 150ms ease, box-shadow 150ms ease, background 150ms ease; }
+.security input:focus-visible { border-color: #60a5fa; background: #343746; box-shadow: 0 0 0 3px #60a5fa24; }
+.methodOptions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; gap: 12px; }
+.methodOption, .methodOptionActive { min-width: 0; width: 100%; }
+@media (max-width: 600px) { .methodOptions { grid-template-columns: 1fr; } }

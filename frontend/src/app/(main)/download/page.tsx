@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { FaApple, FaWindows } from "react-icons/fa6";
 import { LiaDownloadSolid } from "react-icons/lia";
-import { LuCloudDownload } from "react-icons/lu";
+import { LuAppWindowMac, LuCloudDownload } from "react-icons/lu";
 import { SiLinux } from "react-icons/si";
 
 import styles from "./download.module.css";
@@ -39,21 +39,26 @@ function DownloadPage() {
   return (
     <main className={styles.page}>
       <section className={styles.hero}>
-        <span className={styles.eyebrow}>KRAKEN DESKTOP</span>
-        <h1>Crie e gerencie seu grupo</h1>
-        <p>Baixe o aplicativo para criar grupos, cadastrar obras, organizar capítulos e publicar com a sua scan.</p>
-        <span className={styles.version}>Versão configurada: 0.1.0</span>
+        <span className={styles.heroIcon}><LuAppWindowMac aria-hidden="true" /></span>
+        <div>
+          <span className={styles.eyebrow}>KRAKEN DESKTOP</span>
+          <h1>Crie e gerencie suas Scans</h1>
+          <p>Baixe o App para criar scans, cadastrar obras, organizar e publicar capítulos.</p>
+        </div>
       </section>
 
       <section className={styles.downloads} aria-labelledby="downloads-title">
         <div className={styles.sectionHeading}>
-          <span className={styles.sectionIcon}>
-            <LuCloudDownload aria-hidden="true" />
-          </span>
-          <div className={styles.sectionHeadingCopy}>
-            <h2 id="downloads-title">Downloads</h2>
-            <p>Os instaladores serão disponibilizados conforme as versões forem publicadas.</p>
+          <div className={styles.sectionHeadingMain}>
+            <span className={styles.sectionIcon}>
+              <LuCloudDownload aria-hidden="true" />
+            </span>
+            <div className={styles.sectionHeadingCopy}>
+              <h2 id="downloads-title">Downloads</h2>
+              <p>Baixe de acordo com seu sistema operacional.</p>
+            </div>
           </div>
+          <span className={styles.version}>Versão 0.1.0</span>
         </div>
 
         <div className={styles.platformGrid}>
@@ -77,7 +82,6 @@ function DownloadPage() {
         </div>
       </section>
 
-      <p className={styles.note}>Ainda não há instaladores publicados. Quando uma versão for disponibilizada, os arquivos e seus tamanhos aparecerão na página de versões.</p>
     </main>
   );
 }

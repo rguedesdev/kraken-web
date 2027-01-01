@@ -1,6 +1,6 @@
 import { Schema, Types } from "mongoose";
 
-import { TakoProjectDB } from "../../../plugins/mongoose";
+import { KrakenDB } from "../../../plugins/mongoose";
 import { TRANSLATION_STATUSES, type TranslationStatus } from "./translation-status";
 
 interface IGroupManga {
@@ -35,7 +35,7 @@ const groupMangaSchema = new Schema<IGroupManga>(
 groupMangaSchema.index({ group: 1, manga: 1 }, { unique: true });
 groupMangaSchema.index({ manga: 1, group: 1 });
 
-const GroupMangaModel = TakoProjectDB.model<IGroupManga>("GroupManga", groupMangaSchema);
+const GroupMangaModel = KrakenDB.model<IGroupManga>("GroupManga", groupMangaSchema);
 
 export { GroupMangaModel };
 export type { IGroupManga };

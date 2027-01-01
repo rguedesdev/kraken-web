@@ -8,6 +8,8 @@ services:
     # Nome fixo do container (evita mongo-1, mongo-2 etc)
     container_name: kraken-mongodb-development
 
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
+
     # Porta exposta para sua máquina
     ports:
       - "27018:27017"
@@ -17,6 +19,16 @@ services:
       - mongo_data:/data/db
 
     # Conecta o container à rede definida abaixo
+    networks:
+      - app_network
+
+  # Inicializa o replica set necessário para transações multi-documento.
+  mongo-init-replica:
+    image: mongo:7
+    depends_on:
+      - mongo
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["sleep 3; mongosh --host mongo:27017 --eval 'try { rs.status() } catch (error) { rs.initiate({ _id: \"rs0\", members: [{ _id: 0, host: \"mongo:27017\" }] }) }'"]
     networks:
       - app_network
 

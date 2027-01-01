@@ -5,8 +5,10 @@ import { ScansCard } from "@/components/ScanCard/page";
 import styles from "./scans.module.css";
 import { getGroupCatalogPage } from "@/lib/catalog";
 
-async function ScansPage() {
-  const { scans, loadError } = await getGroupCatalogPage(30)
+async function ScansPage({ searchParams }: { searchParams: Promise<{ busca?: string }> }) {
+  const { busca } = await searchParams;
+  const initialSearch = busca?.trim().slice(0, 120) ?? "";
+  const { scans, loadError } = await getGroupCatalogPage(30, undefined, initialSearch)
     .then((loadedScans) => ({ scans: loadedScans, loadError: false }))
     .catch((error) => {
       console.error("Falha ao carregar scans:", error);
@@ -15,7 +17,7 @@ async function ScansPage() {
   return (
     <div className={styles.page}>
       <main className={styles.scansContainers}>
-        <ScansCard scans={scans} initialHasMore={scans.length === 30} loadError={loadError} />
+        <ScansCard scans={scans} initialHasMore={scans.length === 30} loadError={loadError} initialSearch={initialSearch} />
       </main>
     </div>
   );

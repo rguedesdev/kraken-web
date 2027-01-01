@@ -1,4 +1,4 @@
-import { TakoProjectDB } from "../../../plugins/mongoose";
+import { KrakenDB } from "../../../plugins/mongoose";
 import { Schema, Types } from "mongoose";
 
 interface IChapter {
@@ -55,6 +55,6 @@ chapterSchema.index({ manga: 1, chapterNumber: -1, createdAt: -1 });
 chapterSchema.index({ createdAt: -1 });
 chapterSchema.index({ createdAt: -1, _id: -1 });
 
-const ChapterModel = TakoProjectDB.model<IChapter>("Chapter", chapterSchema);
+const ChapterModel = KrakenDB.model<IChapter>("Chapter", chapterSchema);
 
 export { ChapterModel };

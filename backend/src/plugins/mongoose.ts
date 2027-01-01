@@ -2,16 +2,16 @@ import mongoose from "mongoose";
 
 const uri = process.env.MONGODB_URI as string;
 
-const TakoProjectDB = mongoose.createConnection(uri, {
-  dbName: "TakoProjectDB",
+const KrakenDB = mongoose.createConnection(uri, {
+  dbName: "KrakenDB",
 });
 
-TakoProjectDB.on("connected", () => {
-  console.log("Conectado ao TakoProjectDB");
+KrakenDB.on("connected", () => {
+  console.log("Conectado ao KrakenDB");
 });
 
-TakoProjectDB.on("error", (error) => {
-  console.log("Erro na conexão ao TakoProjectDB:", error);
+KrakenDB.on("error", (error) => {
+  console.log("Erro na conexão ao KrakenDB:", error);
 });
 
-export { TakoProjectDB };
+export { KrakenDB };

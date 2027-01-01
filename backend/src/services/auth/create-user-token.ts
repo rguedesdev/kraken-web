@@ -10,6 +10,7 @@ type ObjectId = mongoose.Types.ObjectId;
 
 interface IUser {
   _id: string | ObjectId;
+  sessionVersion?: number;
 }
 
 const createUserToken = (user: IUser) => {
@@ -17,9 +18,10 @@ const createUserToken = (user: IUser) => {
   const token = jwt.sign(
     {
       id: user._id.toString(),
+      sv: user.sessionVersion ?? 0,
     },
     jwtSecret,
-    { expiresIn },
+    { expiresIn, algorithm: "HS256" },
   );
 
   return token;

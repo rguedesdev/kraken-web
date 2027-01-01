@@ -12,6 +12,22 @@ import { Types } from "mongoose";
 import { ChapterReactionModel } from "../chapter/reaction-model";
 import { GroupFollowModel } from "./group-follow-model";
 import { parseObjectID } from "../../validation";
+import { UserModel } from "../user/model";
+
+function groupSlug(name: string) {
+  return name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "scan";
+}
+
+async function ensureUniqueGroupSlug(name: string, excludedID?: string) {
+  const groups = await GroupModel.find({
+    suspended: { $ne: true },
+    ...(excludedID ? { _id: { $ne: excludedID } } : {}),
+  }).select("name").lean();
+  if (groups.some((group) => groupSlug(group.name) === groupSlug(name))) {
+    throw graphQLError("Já existe uma scan com esse nome.", "BAD_USER_INPUT");
+  }
+}
 
 class GroupService {
   static serialize(group: any) {
@@ -26,6 +42,11 @@ class GroupService {
   static async getGroupCatalogPage(args: any) {
     const limit = Math.min(Math.max(Number(args.limit) || 30, 1), 100);
     const filter: Record<string, any> = { suspended: { $ne: true } };
+    const search = GroupValidation.catalogSearch(args.search);
+    if (search) {
+      const escaped = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      filter.name = { $regex: escaped, $options: "i" };
+    }
     if (args.afterName != null || args.afterID != null) {
       if (typeof args.afterName !== "string" || !Types.ObjectId.isValid(args.afterID)) {
         throw graphQLError("Cursor da lista de scans inválido.", "BAD_USER_INPUT");
@@ -46,26 +67,20 @@ class GroupService {
 
   static async createGroup(data: any) {
     const { ownerID, ...groupInput } = data;
+    const owner = await UserModel.findById(ownerID).select("accountType").lean();
+    if (groupInput.isThirdParty !== undefined && owner?.accountType !== "HADES") {
+      throw graphQLError("Somente HADES pode definir se o grupo é de terceiro.", "FORBIDDEN");
+    }
     // 1. valida entrada
     data = GroupValidation.createGroup(groupInput);
 
-    // 2. regra de negócio
-    // Busca se já existe um grupo com o MESMO nome E no MESMO país
-    const groupExist = await GroupModel.findOne({
-      name: data.name,
-      country: data.countryCode,
-    });
-
-    if (groupExist) {
-      throw new Error(
-        "Já existe uma scan com esse nome cadastrada neste país!",
-      );
-    }
+    // A URL pública da scan é derivada do nome; nomes com a mesma slug colidem.
+    await ensureUniqueGroupSlug(data.name);
 
     // 3. Criar Grupo
     if(data.groupImageID)await MediaService.requireAttachable(data.groupImageID,ownerID,"GROUP_IMAGE");
-    const { countryCode, ...groupData } = data;
-    const newGroup = await GroupModel.create({ ...groupData, ownerID, country: countryCode, groupImage: "" });
+    const { countryCode, isThirdParty = true, ...groupData } = data;
+    const newGroup = await GroupModel.create({ ...groupData, ownerID, country: countryCode, isThirdParty, groupImage: "" });
     if(data.groupImageID)await MediaService.attach(data.groupImageID,ownerID,"GROUP_IMAGE","GROUP",newGroup._id);
 
     return newGroup;
@@ -114,7 +129,31 @@ class GroupService {
       .lean();
     return mangas.map((manga) => ({ ...manga, id: manga._id.toString(), isAdult: manga.isAdult === true }));
   }
-  static async updateGroup(id:string,data:any,userID:string){id=parseObjectID(id,"Grupo");const current=await GroupModel.findOne({_id:id,ownerID:userID,suspended:{$ne:true}}).lean();if(!current)throw graphQLError("Grupo não encontrado ou sem permissão.","FORBIDDEN");data=GroupValidation.updateGroup(data);const updates:any={};for(const f of ["name","description"]){if(data[f]!==undefined)updates[f]=data[f];}if(data.socialMedias!==undefined)updates.socialMedias={...(current.socialMedias??{}),...data.socialMedias};if(data.countryCode!==undefined)updates.country=data.countryCode;const next=data.removeImage?null:data.groupImageID===undefined?current.groupImageID:data.groupImageID;const changed=String(next??"")!==String(current.groupImageID??"");if(changed&&next){await MediaService.requireAttachable(next,userID,"GROUP_IMAGE");await MediaService.attach(next,userID,"GROUP_IMAGE","GROUP",id);updates.groupImageID=next;}const result=await GroupModel.findByIdAndUpdate(id,{$set:updates},{returnDocument:"after",runValidators:true});if(changed&&current.groupImageID)await MediaService.orphanAndDelete(current.groupImageID,"GROUP",id);return result;}
+  static async updateGroup(id: string, data: any, userID: string) {
+    id = parseObjectID(id, "Grupo");
+    const current = await GroupModel.findOne({ _id: id, ownerID: userID, suspended: { $ne: true } }).lean();
+    if (!current) throw graphQLError("Grupo não encontrado ou sem permissão.", "FORBIDDEN");
+    data = GroupValidation.updateGroup(data);
+    if (data.name !== undefined && groupSlug(data.name) !== groupSlug(current.name)) {
+      await ensureUniqueGroupSlug(data.name, id);
+    }
+    const updates: any = {};
+    for (const field of ["name", "description"]) {
+      if (data[field] !== undefined) updates[field] = data[field];
+    }
+    if (data.socialMedias !== undefined) updates.socialMedias = { ...(current.socialMedias ?? {}), ...data.socialMedias };
+    if (data.countryCode !== undefined) updates.country = data.countryCode;
+    const next = data.removeImage ? null : data.groupImageID === undefined ? current.groupImageID : data.groupImageID;
+    const changed = String(next ?? "") !== String(current.groupImageID ?? "");
+    if (changed && next) {
+      await MediaService.requireAttachable(next, userID, "GROUP_IMAGE");
+      await MediaService.attach(next, userID, "GROUP_IMAGE", "GROUP", id);
+      updates.groupImageID = next;
+    }
+    const result = await GroupModel.findByIdAndUpdate(id, { $set: updates }, { returnDocument: "after", runValidators: true });
+    if (changed && current.groupImageID) await MediaService.orphanAndDelete(current.groupImageID, "GROUP", id);
+    return result;
+  }
 
   static async getStats(
     groupId: string,

@@ -8,9 +8,8 @@ function SimulatedAd() {
         className={`adsbygoogle adsbox ad-banner ad-placement ad-unit advertisement ${styles.ad}`}
         data-ad-slot="demo"
       >
-        <span className={styles.label}>Anúncio demonstrativo</span>
-        <strong>Este espaço ajuda a manter o Tako ativo e gratuito.</strong>
-        <span className={styles.note}>Simulação local · nenhum anúncio real está sendo exibido</span>
+        <span className={styles.label}>Espaço destinado a anúncios futuros</span>
+        <strong>Este espaço ajudará a manter o Kraken ativo e gratuito</strong>
       </ins>
     </aside>
   );

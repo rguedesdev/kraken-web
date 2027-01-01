@@ -1,0 +1,188 @@
+.page {
+  width: min(100% - 32px, 1200px);
+  min-height: 100vh;
+  margin: 0 auto 56px;
+  color: #f2eff3;
+}
+
+.container {
+  width: 100%;
+}
+
+.hero {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 0 0 26px;
+  padding: 25px 28px;
+  border: 1px solid #ffffff12;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #343b4d, #303342 70%);
+  box-shadow: 0 10px 28px #0002;
+}
+
+.heroIcon {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  flex: 0 0 52px;
+  place-items: center;
+  border: 1px solid #60a5fa33;
+  border-radius: 13px;
+  background: #3b82f61a;
+  color: #93c5fd;
+  font-size: 1.7rem;
+}
+
+.hero > div { min-width: 0; }
+
+.eyebrow {
+  color: #93c5fd;
+  font-size: .66rem;
+  font-weight: 800;
+  letter-spacing: .13em;
+}
+
+.hero h1 {
+  margin-top: 4px;
+  color: #f6f5f8;
+  font-size: clamp(1.7rem, 3vw, 2.1rem);
+  font-weight: 700;
+  letter-spacing: normal;
+  line-height: 1.15;
+}
+
+.hero p {
+  margin-top: 5px;
+  color: #aeb3c1;
+  font-size: .86rem;
+  line-height: 1.5;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.gridHint { margin: 0 0 10px; color: #858b9b; font-size: .72rem; }
+
+.card {
+  position: relative;
+  display: flex;
+  min-height: 164px;
+  align-items: flex-start;
+  gap: 15px;
+  padding: 21px;
+  border-radius: 16px;
+  outline: 1px solid rgb(255 255 255 / 8%);
+  outline-offset: -1px;
+  color: inherit;
+  background: #343746;
+  box-shadow: 0 4px 10px rgb(0 0 0 / 15%);
+  transition: outline-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+  cursor: pointer;
+  z-index: 0;
+}
+
+.card:hover {
+  outline-color: #3b82f6a8;
+  box-shadow: 0 8px 15px rgb(0 0 0 / 25%);
+}
+
+.card.dragging { opacity: .45; }
+.card.dragOver { outline-color: #93c5fd; box-shadow: 0 0 0 2px rgb(147 197 253 / 22%), 0 8px 15px rgb(0 0 0 / 25%); }
+
+.cardLink {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: block;
+  border-radius: inherit;
+}
+
+.cardLink:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 3px;
+}
+
+.card:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 3px;
+}
+
+.icon {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  place-items: center;
+  border-radius: 12px;
+  font-size: 1.35rem;
+}
+
+.cardIconImage { display: block; width: 30px; height: 30px; object-fit: contain; }
+
+.card svg {
+  display: block;
+  flex: 0 0 auto;
+  transform: none;
+  transition: none;
+  animation: none;
+}
+
+.pink { color: #93c5fd; background: rgb(59 130 246 / 15%); }
+.blue { color: #93c5fd; background: rgb(59 130 246 / 17%); }
+.amber { color: #bfdbfe; background: rgb(59 130 246 / 15%); }
+.red { color: #93c5fd; background: rgb(59 130 246 / 15%); }
+.purple { color: #c4b5fd; background: rgb(139 92 246 / 15%); }
+.purple svg { font-size: 1.65rem; }
+.green { color: #86efac; background: rgb(34 197 94 / 15%); }
+.cyan { color: #67e8f9; background: rgb(6 182 212 / 15%); }
+
+.cardContent {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cardTitle {
+  color: var(--text-primary);
+  font-size: 1rem;
+  font-weight: 750;
+}
+
+.cardDescription {
+  color: #c6c9d2;
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+.arrow {
+  align-self: center;
+  color: #93c5fd;
+  font-size: 1.25rem;
+  opacity: 0.7;
+}
+
+.dragHandle { position: absolute; z-index: 3; top: 21px; right: 20px; color: #858b9b; font-size: 1.2rem; opacity: .55; transition: color .2s ease, opacity .2s ease; }
+.card:hover .dragHandle { color: #bfdbfe; opacity: 1; }
+
+@media (max-width: 850px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 560px) {
+  .page { width: min(100% - 24px, 1200px); margin-bottom: 40px; }
+  .hero { gap: 12px; padding: 19px 16px; }
+  .heroIcon { width: 44px; height: 44px; flex-basis: 44px; font-size: 1.45rem; }
+  .grid { grid-template-columns: 1fr; }
+  .card { min-height: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card { transition: none; }
+}

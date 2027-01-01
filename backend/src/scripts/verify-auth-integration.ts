@@ -6,7 +6,7 @@ import buildApp from "../app";
 import { ChapterModel } from "../graphql/modules/chapter/model";
 import { CommentLikeModel, CommentModel } from "../graphql/modules/comment/model";
 import { UserModel } from "../graphql/modules/user/model";
-import { TakoProjectDB } from "../plugins/mongoose";
+import { KrakenDB } from "../plugins/mongoose";
 
 const app = await buildApp();
 const suffix = crypto.randomBytes(6).toString("hex");
@@ -74,7 +74,7 @@ try {
   const storedUser = await UserModel.findById(userID)
     .select("+passwordHash +password")
     .lean();
-  assert.ok(storedUser?.passwordHash?.startsWith("$2"));
+  assert.ok(storedUser?.passwordHash?.startsWith("$argon2id$"));
   assert.equal(storedUser?.password, undefined);
 
   const duplicate = await graphQL(
@@ -198,5 +198,5 @@ try {
   }
   if (userID) await UserModel.deleteOne({ _id: userID });
   await app.close();
-  await TakoProjectDB.close();
+  await KrakenDB.close();
 }

@@ -10,6 +10,7 @@ import { ReaderNodeQueue } from "../../../services/reader-node-queue";
 import { parseObjectID } from "../../validation";
 import { ChapterReactionModel } from "./reaction-model";
 import { ChapterModel } from "./model";
+import { getCountryLanguage } from "../../../config/countries";
 
 const chapterResolvers = {
   Query: {
@@ -77,7 +78,7 @@ const chapterResolvers = {
 
       await GroupMangaModel.updateOne(
         { group: userGroup._id, manga: mangaID },
-        { $setOnInsert: { addedByUserID: userID, translationLanguage: userGroup.country } },
+        { $setOnInsert: { addedByUserID: userID, translationLanguage: getCountryLanguage(userGroup.country) } },
         { upsert: true },
       );
 

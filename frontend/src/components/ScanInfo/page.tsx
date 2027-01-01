@@ -1,6 +1,9 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { BiHash, BiLike } from "react-icons/bi";
@@ -32,6 +35,7 @@ import { MediaImage } from "@/components/MediaImage/page";
 import { AvatarFrame } from "@/components/AvatarFrame/page";
 import { useUser } from "@/context/UserContext";
 import { graphqlRequest } from "@/lib/graphql";
+import { groupClaimSchema } from "@/lib/validation";
 import { SHOP_ITEMS } from "@/lib/otamart";
 import { useShopInventory } from "@/hooks/useShopInventory";
 import { ScanBadge } from "@/components/ScanBadge/page";
@@ -60,6 +64,8 @@ const teamRoleLabels: Record<string, string> = {
   CLEANER: "Cleaner",
   RAW_PROVIDER: "Raw Provider",
 };
+type GroupClaimInput = z.input<typeof groupClaimSchema>;
+type GroupClaimValues = z.output<typeof groupClaimSchema>;
 
 function SocialIcon({ name }: { name: string }) {
   if (name === "discord") return <RiDiscordLine />;
@@ -148,14 +154,10 @@ function ScanInfo({ scan }: { scan: Group }) {
   const [claimBusy, setClaimBusy] = useState(false);
   const [claimError, setClaimError] = useState("");
   const [claimSubmitted, setClaimSubmitted] = useState(false);
-  const [claimForm, setClaimForm] = useState({
-    contactEmail: "",
-    site: "",
-    instagram: "",
-    discord: "",
-    telegram: "",
-    x: "",
-    proof: "",
+  const { register: registerClaim, handleSubmit: handleClaimSubmit, setValue: setClaimValue, formState: { errors: claimFieldErrors } } = useForm<GroupClaimInput, unknown, GroupClaimValues>({
+    resolver: zodResolver(groupClaimSchema),
+    defaultValues: { contactEmail: "", site: "", instagram: "", discord: "", telegram: "", x: "", proof: "" },
+    mode: "onTouched",
   });
   const links = Object.entries(scan.socialMedias ?? {}).filter(isSafeLink);
   const displayMembers = [
@@ -220,8 +222,7 @@ function ScanInfo({ scan }: { scan: Group }) {
     }
   }
 
-  async function submitClaim(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function submitClaim(values: GroupClaimValues) {
     if (!authToken || claimBusy) return;
     setClaimBusy(true);
     setClaimError("");
@@ -233,15 +234,15 @@ function ScanInfo({ scan }: { scan: Group }) {
         {
           data: {
             groupID: scan.id,
-            contactEmail: claimForm.contactEmail,
+            contactEmail: values.contactEmail,
             socialMedias: {
-              site: claimForm.site,
-              instagram: claimForm.instagram,
-              discord: claimForm.discord,
-              telegram: claimForm.telegram,
-              x: claimForm.x,
+              site: values.site,
+              instagram: values.instagram,
+              discord: values.discord,
+              telegram: values.telegram,
+              x: values.x,
             },
-            proof: claimForm.proof,
+            proof: values.proof,
           },
         },
         authToken,
@@ -298,25 +299,13 @@ function ScanInfo({ scan }: { scan: Group }) {
               </span>
             )}
           </button>
-          {scan.supportButtonVisible && (
-            <button
-              className={`${styles.btnAction} ${styles.btnDonate}`}
-              type="button"
-            >
-              Apoiar Scan
-            </button>
-          )}
-          {scan.claimableByMe && !claimSubmitted && (
+          {scan.isThirdParty !== false && scan.claimableByMe && !claimSubmitted && (
             <button
               className={`${styles.btnAction} ${styles.btnClaim}`}
               type="button"
               onClick={() => {
                 setClaimError("");
-                setClaimForm((form) => ({
-                  ...form,
-                  contactEmail:
-                    form.contactEmail || authenticatedUser?.email || "",
-                }));
+                if (authenticatedUser?.email) setClaimValue("contactEmail", authenticatedUser.email, { shouldValidate: false });
                 setClaimOpen(true);
               }}
             >
@@ -464,7 +453,12 @@ function ScanInfo({ scan }: { scan: Group }) {
             </p>
             <form
               className={styles.claimForm}
-              onSubmit={(event) => void submitClaim(event)}
+              autoComplete="off"
+              noValidate
+              onSubmit={handleClaimSubmit(submitClaim, (errors) => {
+                const firstError = Object.values(errors)[0]?.message as string | undefined;
+                setClaimError(firstError ?? "Confira os dados informados.");
+              })}
             >
               <label>
                 E-mail de contato
@@ -472,14 +466,9 @@ function ScanInfo({ scan }: { scan: Group }) {
                   type="email"
                   required
                   maxLength={254}
-                  autoComplete="email"
-                  value={claimForm.contactEmail}
-                  onChange={(event) =>
-                    setClaimForm({
-                      ...claimForm,
-                      contactEmail: event.target.value,
-                    })
-                  }
+                    autoComplete="off"
+                  aria-invalid={Boolean(claimFieldErrors.contactEmail)}
+                  {...registerClaim("contactEmail")}
                 />
               </label>
               <div className={styles.claimSocials}>
@@ -487,69 +476,55 @@ function ScanInfo({ scan }: { scan: Group }) {
                   Site
                   <input
                     type="url"
+                    autoComplete="off"
                     placeholder="https://"
                     maxLength={500}
-                    value={claimForm.site}
-                    onChange={(event) =>
-                      setClaimForm({ ...claimForm, site: event.target.value })
-                    }
+                    aria-invalid={Boolean(claimFieldErrors.site)}
+                    {...registerClaim("site")}
                   />
                 </label>
                 <label>
                   Instagram
                   <input
                     type="url"
+                    autoComplete="off"
                     placeholder="https://instagram.com/..."
                     maxLength={500}
-                    value={claimForm.instagram}
-                    onChange={(event) =>
-                      setClaimForm({
-                        ...claimForm,
-                        instagram: event.target.value,
-                      })
-                    }
+                    aria-invalid={Boolean(claimFieldErrors.instagram)}
+                    {...registerClaim("instagram")}
                   />
                 </label>
                 <label>
                   Discord
                   <input
                     type="url"
+                    autoComplete="off"
                     placeholder="https://discord.gg/..."
                     maxLength={500}
-                    value={claimForm.discord}
-                    onChange={(event) =>
-                      setClaimForm({
-                        ...claimForm,
-                        discord: event.target.value,
-                      })
-                    }
+                    aria-invalid={Boolean(claimFieldErrors.discord)}
+                    {...registerClaim("discord")}
                   />
                 </label>
                 <label>
                   Telegram
                   <input
                     type="url"
+                    autoComplete="off"
                     placeholder="https://t.me/..."
                     maxLength={500}
-                    value={claimForm.telegram}
-                    onChange={(event) =>
-                      setClaimForm({
-                        ...claimForm,
-                        telegram: event.target.value,
-                      })
-                    }
+                    aria-invalid={Boolean(claimFieldErrors.telegram)}
+                    {...registerClaim("telegram")}
                   />
                 </label>
                 <label>
                   X / Twitter
                   <input
                     type="url"
+                    autoComplete="off"
                     placeholder="https://x.com/..."
                     maxLength={500}
-                    value={claimForm.x}
-                    onChange={(event) =>
-                      setClaimForm({ ...claimForm, x: event.target.value })
-                    }
+                    aria-invalid={Boolean(claimFieldErrors.x)}
+                    {...registerClaim("x")}
                   />
                 </label>
               </div>
@@ -561,10 +536,8 @@ function ScanInfo({ scan }: { scan: Group }) {
                   maxLength={4000}
                   rows={5}
                   placeholder="Conte como você participa da scan e inclua informações que ajudem a confirmar seu vínculo."
-                  value={claimForm.proof}
-                  onChange={(event) =>
-                    setClaimForm({ ...claimForm, proof: event.target.value })
-                  }
+                  aria-invalid={Boolean(claimFieldErrors.proof)}
+                  {...registerClaim("proof")}
                 />
               </label>
               {claimError && (

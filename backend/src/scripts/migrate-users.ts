@@ -1,7 +1,6 @@
-import bcrypt from "bcrypt";
-
 import { UserModel } from "../graphql/modules/user/model";
-import { TakoProjectDB } from "../plugins/mongoose";
+import { KrakenDB } from "../plugins/mongoose";
+import { hashPassword } from "../services/auth/password-hashing";
 
 const defaultSubscription = {
   plan: "FREE",
@@ -31,11 +30,9 @@ async function migrateUsers() {
     users.map(async (user) => {
       const legacyPassword = user.password;
       const passwordHash = user.passwordHash ?? (
-        typeof legacyPassword === "string" && /^\$2[aby]\$/.test(legacyPassword)
-          ? legacyPassword
-          : typeof legacyPassword === "string" && legacyPassword.length
-            ? await bcrypt.hash(legacyPassword, 12)
-            : null
+        typeof legacyPassword === "string" && legacyPassword.length
+          ? await hashPassword(legacyPassword)
+          : null
       );
 
       if (!passwordHash) {
@@ -87,5 +84,5 @@ migrateUsers()
     process.exitCode = 1;
   })
   .finally(async () => {
-    await TakoProjectDB.close();
+    await KrakenDB.close();
   });

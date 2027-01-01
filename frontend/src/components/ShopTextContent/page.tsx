@@ -474,7 +474,7 @@ export function ShopTextContent({ text, animation }: ShopTextContentProps) {
   }
 
   if (animation === "bizzy") {
-    const colors = ["#fe96b7", "#b8d953", "#bb86e9", "#b2b2eb", "#529a91"];
+    const colors = ["#93c5fd", "#b8d953", "#bb86e9", "#b2b2eb", "#529a91"];
 
     return (
       <span data-bizzy-content>

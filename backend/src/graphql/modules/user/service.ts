@@ -1,7 +1,7 @@
-import bcrypt from "bcrypt";
 import { Types } from "mongoose";
 
 import { createUserToken } from "../../../services/auth/create-user-token";
+import { hashPassword, verifyPassword } from "../../../services/auth/password-hashing";
 import { graphQLError } from "../../errors";
 import { UserFollowModel, UserModel } from "./model";
 import { MangaModel } from "../manga/model";
@@ -19,6 +19,7 @@ import {
   normalizeSignUp,
   usernameSchema,
 } from "./validation";
+import { signInSecondFactor } from "./security-service";
 
 const defaultSubscription = {
   plan: "FREE" as const,
@@ -55,12 +56,19 @@ const serializeUser = (user: any) => {
     preferences: {
       showAdultContent: user.preferences?.showAdultContent === true,
     },
+    twoFactor: {
+      enabled: user.twoFactor?.enabled === true,
+      method: user.twoFactor?.enabled ? user.twoFactor?.method ?? null : null,
+    },
     socialMedias: user.socialMedias ?? {},
     trackers: user.trackers ?? {},
   };
 };
 
 class UserService {
+  static async revokeSession(userID: string) {
+    await UserModel.findByIdAndUpdate(userID, { $inc: { sessionVersion: 1 } });
+  }
   static async usernameAvailable(username: string) {
     const normalized = usernameSchema.safeParse(username);
     if (!normalized.success) return false;
@@ -87,7 +95,7 @@ class UserService {
       throw graphQLError("Este e-mail já está em uso.", "CONFLICT");
     }
 
-    const passwordHash = await bcrypt.hash(parsed.password, 12);
+    const passwordHash = await hashPassword(parsed.password);
     try {
       const user = await UserModel.create({
         name: parsed.name,
@@ -98,7 +106,7 @@ class UserService {
         subscription: defaultSubscription,
       });
       const serialized = serializeUser(user.toObject());
-      return { user: serialized, token: createUserToken(user) };
+      return { user: serialized, token: createUserToken(user), requiresTwoFactor: false, challengeID: null, twoFactorMethod: null };
     } catch (error: any) {
       if (error?.code === 11000) {
         if (error?.keyPattern?.email || error?.keyValue?.email) {
@@ -127,12 +135,21 @@ class UserService {
     }
 
     const hash = user.passwordHash ?? user.password;
-    if (!hash || !(await bcrypt.compare(parsed.password, hash))) {
+    const verification = hash ? await verifyPassword(parsed.password, hash) : { valid: false, needsRehash: false };
+    if (!verification.valid) {
       throw graphQLError("Credenciais inválidas.", "UNAUTHENTICATED");
     }
 
+    if (verification.needsRehash) {
+      const legacyHashFilter = user.passwordHash
+        ? { _id: user._id, passwordHash: user.passwordHash }
+        : { _id: user._id, password: user.password };
+      await UserModel.updateOne(legacyHashFilter, { $set: { passwordHash: await hashPassword(parsed.password) }, $unset: { password: "" } });
+    }
+
+    if (user.twoFactor?.enabled) return signInSecondFactor(user);
     const serialized = serializeUser(user);
-    return { user: serialized, token: createUserToken(user) };
+    return { user: serialized, token: createUserToken(user), requiresTwoFactor: false, challengeID: null, twoFactorMethod: null };
   }
 
   static async getAuthenticatedUser(userID: string) {

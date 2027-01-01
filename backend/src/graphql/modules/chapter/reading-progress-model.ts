@@ -1,5 +1,5 @@
 import { Schema, Types } from "mongoose";
-import { TakoProjectDB } from "../../../plugins/mongoose";
+import { KrakenDB } from "../../../plugins/mongoose";
 
 interface IChapterReadingProgress {
   user: Types.ObjectId;
@@ -31,5 +31,5 @@ const readingProgressSchema = new Schema<IChapterReadingProgress>({
 readingProgressSchema.index({ user: 1, chapter: 1, dayKey: 1 }, { unique: true });
 readingProgressSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
-const ChapterReadingProgressModel = TakoProjectDB.model<IChapterReadingProgress>("ChapterReadingProgress", readingProgressSchema);
+const ChapterReadingProgressModel = KrakenDB.model<IChapterReadingProgress>("ChapterReadingProgress", readingProgressSchema);
 export { ChapterReadingProgressModel };

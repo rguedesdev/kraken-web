@@ -61,7 +61,7 @@ const groupFields = {
   groupImageID: z.string().regex(/^[a-f\d]{24}$/i, "Imagem do grupo inválida.").optional(),
   socialMedias: socialMediasSchema.optional(),
 };
-const createGroupSchema = z.object(groupFields).strict();
+const createGroupSchema = z.object({ ...groupFields, isThirdParty: z.boolean().optional() }).strict();
 const updateGroupSchema = z.object({
   ...groupFields,
   removeImage: z.boolean().optional(),
@@ -75,6 +75,9 @@ function parse<T>(result: { success: true; data: T } | { success: false; error: 
 class GroupValidation {
   static createGroup(data: unknown) { return parse(createGroupSchema.safeParse(data)); }
   static updateGroup(data: unknown) { return parse(updateGroupSchema.safeParse(data)); }
+  static catalogSearch(value: unknown) {
+    return parse(z.string().trim().max(120, "A busca deve ter no máximo 120 caracteres.").refine((text) => !/[<>]/.test(text), "A busca contém caracteres inválidos.").safeParse(value ?? ""));
+  }
 }
 
 export { GroupValidation };

@@ -5,6 +5,14 @@ import { graphQLError } from "../../errors";
 import { parseObjectID } from "../../validation";
 import { GroupClaimModel } from "./group-claim-model";
 import { GroupModel } from "./model";
+import { GroupStorageTransferModel } from "./storage-transfer-model";
+import { GroupStorageTransferService } from "./storage-transfer-service";
+import NotificationService from "../notification/service";
+
+function groupSlug(name: string) {
+  return name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "scan";
+}
 
 const claimLink = z.string().trim().max(500).optional().nullable().refine((value) => {
   if (!value) return true;
@@ -61,7 +69,7 @@ class GroupClaimService {
       UserModel.findById(userID).select("accountType").lean(),
       GroupClaimModel.exists({ group: group._id ?? group.id, claimant: userID, status: "PENDING" }),
     ]);
-    const isEligible = owner?.accountType === "HADES" && claimant?.accountType !== "HADES";
+    const isEligible = group.isThirdParty !== false && owner?.accountType === "HADES" && claimant?.accountType !== "HADES";
     return { claimableByMe: isEligible && !pending, claimPendingByMe: isEligible && Boolean(pending) };
   }
 
@@ -69,13 +77,13 @@ class GroupClaimService {
     const data = validate(createClaimSchema, rawData);
     const groupID = parseObjectID(data.groupID, "Grupo");
     const [group, claimant] = await Promise.all([
-      GroupModel.findById(groupID).select("ownerID").lean(),
+      GroupModel.findById(groupID).select("ownerID isThirdParty").lean(),
       UserModel.findById(userID).select("accountType").lean(),
     ]);
     if (!group) throw graphQLError("Grupo não encontrado.", "NOT_FOUND");
     if (!claimant || claimant.accountType === "HADES") throw graphQLError("Esta conta não pode reivindicar grupos.", "FORBIDDEN");
     const owner = await UserModel.findById(group.ownerID).select("accountType").lean();
-    if (owner?.accountType !== "HADES") throw graphQLError("Este grupo não está disponível para reivindicação.", "FORBIDDEN");
+    if (group.isThirdParty === false || owner?.accountType !== "HADES") throw graphQLError("Este grupo não está disponível para reivindicação.", "FORBIDDEN");
 
     try {
       return await GroupClaimModel.create({
@@ -110,7 +118,8 @@ class GroupClaimService {
     if (approve) {
       const group = await GroupModel.findOne({ _id: claim.group, ownerID: { $exists: true } }).lean();
       const owner = group ? await UserModel.findById(group.ownerID).select("accountType").lean() : null;
-      if (!group || owner?.accountType !== "HADES") throw graphQLError("O grupo não pertence mais a um administrador.", "CONFLICT");
+      if (!group || group.isThirdParty === false || owner?.accountType !== "HADES") throw graphQLError("O grupo não está disponível para reivindicação.", "CONFLICT");
+      const storageTransfer = await GroupStorageTransferService.createForGroup(group._id, group.ownerID, claim.claimant);
       const socialMedias: Record<string, string> = { ...(group.socialMedias ?? {}) };
       for (const [key, value] of Object.entries(claim.socialMedias ?? {})) {
         if (typeof value === "string" && value.trim()) socialMedias[key] = value.trim();
@@ -120,7 +129,10 @@ class GroupClaimService {
         { _id: group._id, ownerID: group.ownerID },
         { $set: { ownerID: claim.claimant, socialMedias } },
       );
-      if (!transferred.modifiedCount) throw graphQLError("O grupo foi alterado durante a revisão. Atualize e tente novamente.", "CONFLICT");
+      if (!transferred.modifiedCount) {
+        if (storageTransfer) await GroupStorageTransferModel.deleteOne({ group: group._id, fromOwner: group.ownerID, toOwner: claim.claimant, status: "PENDING" });
+        throw graphQLError("O grupo foi alterado durante a revisão. Atualize e tente novamente.", "CONFLICT");
+      }
     }
 
     const updated = await GroupClaimModel.findOneAndUpdate(
@@ -130,6 +142,17 @@ class GroupClaimService {
     ).populate("group", "name groupImageID groupImage").populate("claimant", "name username").lean();
 
     if (!updated) throw graphQLError("A reivindicação foi revisada em outra sessão.", "CONFLICT");
+    const groupName = (updated.group as any)?.name ?? "o grupo";
+    await NotificationService.create({
+      user: claim.claimant,
+      type: approve ? "GROUP_CLAIM_APPROVED" : "GROUP_CLAIM_REJECTED",
+      title: approve ? "Reivindicação aprovada" : "Reivindicação recusada",
+      message: approve
+        ? `Sua reivindicação de ${groupName} foi aprovada.`
+        : `Sua reivindicação de ${groupName} foi recusada${note ? `: ${note}` : "."}`,
+      href: `/scan/${groupSlug(groupName)}`,
+      dedupeKey: `claim:${claim._id}:${approve ? "approved" : "rejected"}`,
+    });
     return updated;
   }
 }

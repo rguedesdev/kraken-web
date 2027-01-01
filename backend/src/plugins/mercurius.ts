@@ -10,10 +10,10 @@ async function registerMercurius(app: FastifyInstance) {
   await app.register(Mercurius, {
     schema,
     resolvers,
-    ide: true,
+    ide: process.env.NODE_ENV !== "production",
     path: "/graphql",
     context: async (request, reply) => {
-      return { request, reply, user: authenticateRequest(request) };
+      return { request, reply, user: await authenticateRequest(request) };
     },
   });
 }

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 
 import buildApp from "../app";
 import { ChapterModel } from "../graphql/modules/chapter/model";
-import { TakoProjectDB } from "../plugins/mongoose";
+import { KrakenDB } from "../plugins/mongoose";
 
 const app = await buildApp();
 
@@ -29,5 +29,5 @@ try {
   console.log(`Capítulo ${chapter.chapterNumber}: GraphQL e primeira página IPFS validados.`);
 } finally {
   await app.close();
-  await TakoProjectDB.close();
+  await KrakenDB.close();
 }

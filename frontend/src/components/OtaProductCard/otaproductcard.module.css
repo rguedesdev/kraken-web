@@ -1,0 +1,15 @@
+.card { flex: 0 0 268px; overflow: hidden; border: 1px solid rgb(255 255 255 / 8%); border-radius: 12px; background: #242630; transition: border-color 200ms ease-in-out, box-shadow 200ms ease-in-out; }
+.card:hover, .card:focus-within { border-color: rgb(59 130 246 / 30%); box-shadow: 0 8px 22px rgb(0 0 0 / 24%); }
+.art { display: grid; min-height: 302px; place-items: center; overflow: hidden; background: #2b2d39; }
+.icon { display: grid; width: 64px; height: 64px; place-items: center; border: 1px solid rgb(255 255 255 / 14%); border-radius: 18px; background: #343744; color: #c4c7d1; font-size: 2rem; }
+.cover { width: auto; height: 264px; border-radius: 4px; object-fit: cover; box-shadow: 0 12px 22px rgb(0 0 0 / 35%); }
+.body { display: grid; gap: 7px; padding: 14px; }
+.category { color: #9fa1ae; font-size: .66rem; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; }
+.body h3 { font-size: .94rem; font-weight: 750; }
+.body p { min-height: 38px; color: #b5b7c2; font-size: .76rem; line-height: 1.5; }
+.footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 6px; }
+.footer strong { display: inline-flex; align-items: center; gap: var(--points-gap); color: #f4f4f7; font-size: .84rem; font-variant-numeric: tabular-nums; }
+.footer strong .points-icon { color: #93c5fd; }
+.footer small { color: #b6b7c2; font-size: .68rem; font-weight: 650; }
+.footer button { min-height: 32px; padding: 0 10px; border: 1px solid rgb(255 255 255 / 10%); border-radius: 7px; background: rgb(255 255 255 / 5%); color: #858895; font: inherit; font-size: .7rem; font-weight: 700; cursor: not-allowed; }
+@media (max-width: 520px) { .card { flex-basis: 250px; } .art { min-height: 258px; } .cover { height: 220px; } .footer { align-items: flex-start; flex-direction: column; } .footer button { width: 100%; } }

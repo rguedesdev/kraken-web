@@ -47,8 +47,8 @@ function SignUpComponent({ pageTitle }: { pageTitle: string }) {
           <InputComponent inputLabel="Nome de usuário" inputType="text" inputName="username" inputID="username" autoComplete="off" inputPlaceholder="Seu nome de usuário" minLength={3} maxLength={30} error={errors.username?.message} inputProps={register("username")} required />
           <InputComponent inputLabel="E-mail" inputType="email" inputName="email" inputID="email" autoComplete="off" inputPlaceholder="email@exemplo.com" maxLength={254} error={errors.email?.message} inputProps={register("email")} required />
           <div className={styles.passwordGrid}>
-            <InputComponent inputLabel="Senha" inputType="password" inputName="password" inputID="new-password" autoComplete="off" inputPlaceholder="Mínimo de 8 caracteres" minLength={8} maxLength={120} error={errors.password?.message} inputProps={register("password")} required />
-            <InputComponent inputLabel="Confirmar senha" inputType="password" inputName="confirmPassword" inputID="confirm-password" autoComplete="off" inputPlaceholder="Repita sua senha" minLength={8} maxLength={120} error={errors.confirmPassword?.message} inputProps={register("confirmPassword")} required />
+            <InputComponent inputLabel="Senha" inputType="password" inputName="password" inputID="new-password" autoComplete="new-password" inputPlaceholder="Mínimo de 8 caracteres" minLength={8} maxLength={120} error={errors.password?.message} inputProps={register("password")} required />
+            <InputComponent inputLabel="Confirmar senha" inputType="password" inputName="confirmPassword" inputID="confirm-password" autoComplete="new-password" inputPlaceholder="Repita sua senha" minLength={8} maxLength={120} error={errors.confirmPassword?.message} inputProps={register("confirmPassword")} required />
           </div>
 
           <button className={styles.signUpBtn} disabled={submitting}>

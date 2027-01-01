@@ -8,6 +8,13 @@ import { Types } from "mongoose";
 import { ChapterReadingProgressModel } from "./reading-progress-model";
 import { ChapterReadSessionModel } from "./read-session-model";
 import { WalletService } from "../wallet/service";
+import { MangaLibraryEntryModel } from "../user/library-model";
+import NotificationService from "../notification/service";
+
+function mangaSlug(title: string) {
+  return title.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "manga";
+}
 
 class ChapterService {
   static async reportReadingProgress(chapterID: string, userID: string, pageIndex: number) {
@@ -332,7 +339,17 @@ class ChapterService {
 
     // 4. Salva com segurança
     try {
-      return await ChapterModel.create(data);
+      const created = await ChapterModel.create(data);
+      const libraryUsers = await MangaLibraryEntryModel.distinct("user", { manga: data.manga });
+      await NotificationService.createMany(libraryUsers.map((user) => ({
+        user,
+        type: "LIBRARY_CHAPTER" as const,
+        title: "Novo capítulo disponível",
+        message: `${mangaExist.title} recebeu o capítulo ${data.chapterNumber}.`,
+        href: `/title/${mangaSlug(mangaExist.title)}`,
+        dedupeKey: `chapter:${created._id}`,
+      })), userID);
+      return created;
     } catch (error: any) {
       if (error?.code === 11000) {
         throw graphQLError(`O seu grupo já cadastrou o Capítulo ${data.chapterNumber}!`, "CONFLICT");

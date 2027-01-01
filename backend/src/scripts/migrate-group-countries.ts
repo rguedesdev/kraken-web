@@ -1,8 +1,8 @@
 import { normalizeCountryCode } from "../config/countries";
 import { GroupModel } from "../graphql/modules/group/model";
-import { TakoProjectDB } from "../plugins/mongoose";
+import { KrakenDB } from "../plugins/mongoose";
 
-await TakoProjectDB.asPromise();
+await KrakenDB.asPromise();
 const groups = await GroupModel.find().select("country").lean();
 let migrated = 0;
 for (const group of groups) {
@@ -14,4 +14,4 @@ for (const group of groups) {
   }
 }
 console.log(`${migrated} de ${groups.length} grupo(s) migrado(s) para ISO 3166-1 alpha-2.`);
-await TakoProjectDB.close();
+await KrakenDB.close();

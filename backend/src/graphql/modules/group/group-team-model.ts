@@ -1,6 +1,6 @@
 import { Schema, Types } from "mongoose";
 
-import { TakoProjectDB } from "../../../plugins/mongoose";
+import { KrakenDB } from "../../../plugins/mongoose";
 
 const GROUP_TEAM_ROLES = ["TRANSLATOR", "REVIEWER", "EDITOR", "UPLOADER", "REDRAWER", "CLEANER", "RAW_PROVIDER"] as const;
 
@@ -24,7 +24,7 @@ const groupTeamMemberSchema = new Schema<IGroupTeamMember>(
 groupTeamMemberSchema.index({ group: 1, user: 1 }, { unique: true });
 groupTeamMemberSchema.index({ user: 1, group: 1 });
 
-const GroupTeamMemberModel = TakoProjectDB.model<IGroupTeamMember>("GroupTeamMember", groupTeamMemberSchema);
+const GroupTeamMemberModel = KrakenDB.model<IGroupTeamMember>("GroupTeamMember", groupTeamMemberSchema);
 
 export { GROUP_TEAM_ROLES, GroupTeamMemberModel };
 export type { IGroupTeamMember };

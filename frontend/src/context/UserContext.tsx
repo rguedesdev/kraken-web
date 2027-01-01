@@ -11,6 +11,7 @@ interface UserContextValue {
   userAuthenticated: boolean;
   authenticatedUser: AuthenticatedUser | null;
   signIn: (login: string, password: string, redirectTo?: string) => Promise<AuthPayload>;
+  completeTwoFactorSignIn: (challengeID: string, code?: string, recoveryCode?: string, redirectTo?: string) => Promise<AuthPayload>;
   signUp: (data: SignUpData, redirectTo?: string) => Promise<AuthPayload>;
   logout: (redirect?: boolean) => void;
   updateAuthenticatedUser: (user: AuthenticatedUser) => void;

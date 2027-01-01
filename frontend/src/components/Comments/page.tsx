@@ -1,26 +1,28 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { BiChat } from "react-icons/bi";
-import { FiHeart, FiLoader, FiMessageCircle, FiMoreHorizontal, FiTrash2 } from "react-icons/fi";
+import { BiChat, BiDislike, BiLike } from "react-icons/bi";
+import { FiLoader, FiMessageCircle, FiMoreHorizontal, FiTrash2 } from "react-icons/fi";
+import { GoCommentDiscussion } from "react-icons/go";
+import { RiTokenSwapLine } from "react-icons/ri";
 
 import { useUser } from "@/context/UserContext";
 import { useToast } from "@/context/ToastContext";
 import { useShopInventory } from "@/hooks/useShopInventory";
 import { graphqlRequest } from "@/lib/graphql";
-import { SHOP_ITEMS } from "@/lib/otamart";
+import { SHOP_INVENTORY_EVENT, SHOP_ITEMS } from "@/lib/otamart";
 import { AvatarFrame, hasAvatarFrameOverlay } from "@/components/AvatarFrame/page";
 import { ShopTextContent } from "@/components/ShopTextContent/page";
 import styles from "./comments.module.css";
 
 const COMMENT_FIELDS = `
   id content parentCommentId createdAt updatedAt edited deleted
-  likeCount likedByMe replyCount
+  likeCount dislikeCount likedByMe myReaction replyCount pointsReceived digitalAssetTips { asset amount }
   author { id name username profilePicture publicStyle { equipped { fontStyle fontColor animation frame } } }
 `;
 const commentSchema = z.object({ content: z.string().trim().min(1, "Escreva algo antes de publicar.").max(2000, "O comentário pode ter no máximo 2000 caracteres.") }).strict();
@@ -44,8 +46,12 @@ interface Comment {
   edited: boolean;
   deleted: boolean;
   likeCount: number;
+  dislikeCount: number;
   likedByMe: boolean;
+  myReaction: "LIKE" | "DISLIKE" | null;
   replyCount: number;
+  pointsReceived: number;
+  digitalAssetTips: { asset: string; amount: number }[];
   author: User;
 }
 
@@ -74,6 +80,13 @@ function timeAgo(value: string) {
     if (Math.abs(seconds) >= size) return formatter.format(Math.round(seconds / size), unit);
   }
   return formatter.format(seconds, "second");
+}
+
+function renderCommentContent(content: string, isReply: boolean) {
+  if (!isReply) return content;
+  const match = content.match(/^(@[\w.-]+)(\s|$)([\s\S]*)$/);
+  if (!match) return content;
+  return <><span className={styles.replyMention}>{match[1]}</span>{match[2]}{match[3]}</>;
 }
 
 function initials(user?: User | null) {
@@ -194,26 +207,32 @@ function CommentItem({
   currentUser,
   token,
   isReply = false,
-  rootCommentId,
   onDeleted,
   equippedFrame,
   equippedFont,
   equippedAnimation,
   equippedFrameGradient,
   equippedFontColor,
+  pointsBalance = 0,
+  assetBalances = {},
+  autoOpenReplies = false,
+  targetReplyId,
 }: {
   comment: Comment;
   chapterId: string;
   currentUser: User | null;
   token: string | null;
   isReply?: boolean;
-  rootCommentId?: string;
   onDeleted?: (comment: Comment) => void;
   equippedFrame?: string;
   equippedFont?: string;
   equippedAnimation?: string;
   equippedFrameGradient?: string;
   equippedFontColor?: { id: string; gradient?: string; color?: string; glow?: string };
+  pointsBalance?: number;
+  assetBalances?: Record<string, number>;
+  autoOpenReplies?: boolean;
+  targetReplyId?: string;
 }) {
   const [comment, setComment] = useState(initialComment);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -221,14 +240,22 @@ function CommentItem({
   const [deletePending, setDeletePending] = useState(false);
   const [editing, setEditing] = useState(false);
   const [replying, setReplying] = useState(false);
-  const [likePending, setLikePending] = useState(false);
+  const [reactionPending, setReactionPending] = useState(false);
+  const [supportModal, setSupportModal] = useState<"POINTS" | "ASSET" | null>(null);
+  const [supportAmount, setSupportAmount] = useState("");
+  const [availablePoints, setAvailablePoints] = useState(pointsBalance);
+  const [availableAssets] = useState(assetBalances);
+  const [supportAsset, setSupportAsset] = useState("OTK");
+  const [supportPending, setSupportPending] = useState(false);
   const [repliesOpen, setRepliesOpen] = useState(false);
   const [replies, setReplies] = useState<Comment[]>([]);
   const [repliesOffset, setRepliesOffset] = useState<number | null>(0);
   const [repliesLoading, setRepliesLoading] = useState(false);
   const [repliesError, setRepliesError] = useState("");
-  const { showError } = useToast();
-  const isOwner = currentUser?.id === comment.author.id;
+  const { showError, showToast } = useToast();
+  useEffect(() => setAvailablePoints(pointsBalance), [pointsBalance]);
+  const availableAssetBalance = availableAssets[supportAsset] ?? 0;
+  const isOwner = Boolean(currentUser?.id && comment.author?.id && currentUser.id === comment.author.id);
   const publicStyle = comment.author.publicStyle?.equipped;
   const authorFrameItem = SHOP_ITEMS.find((item) => item.id === publicStyle?.frame);
   const authorFontItem = SHOP_ITEMS.find((item) => item.id === publicStyle?.fontStyle);
@@ -246,35 +273,93 @@ function CommentItem({
   } as CSSProperties : undefined;
   const composerFrame = currentUser?.id === comment.author.id ? authorFrame : equippedFrame;
   const composerFrameGradient = currentUser?.id === comment.author.id ? authorFrameGradient : equippedFrameGradient;
-  const replyParentId = rootCommentId ?? comment.id;
+  const replyParentId = comment.id;
 
   useEffect(() => setComment(initialComment), [initialComment]);
 
-  async function toggleLike() {
-    if (!currentUser || likePending || comment.deleted) return;
+  async function setReaction(nextReaction: "LIKE" | "DISLIKE") {
+    if (!currentUser || reactionPending || comment.deleted) return;
     const previous = comment;
-    setLikePending(true);
+    const reaction = comment.myReaction === nextReaction ? null : nextReaction;
+    setReactionPending(true);
     setComment((value) => ({
       ...value,
-      likedByMe: !value.likedByMe,
-      likeCount: Math.max(0, value.likeCount + (value.likedByMe ? -1 : 1)),
+      myReaction: reaction,
+      likedByMe: reaction === "LIKE",
+      likeCount: Math.max(0, value.likeCount + (reaction === "LIKE" ? 1 : 0) - (value.myReaction === "LIKE" ? 1 : 0)),
+      dislikeCount: Math.max(0, value.dislikeCount + (reaction === "DISLIKE" ? 1 : 0) - (value.myReaction === "DISLIKE" ? 1 : 0)),
     }));
     try {
       const data = await graphqlRequest<{
-        toggleCommentLike: { liked: boolean; likeCount: number };
+        setCommentReaction: { likeCount: number; dislikeCount: number; myReaction: "LIKE" | "DISLIKE" | null };
       }>(
-        `mutation ToggleLike($commentId: ID!) {
-          toggleCommentLike(commentId: $commentId) { liked likeCount }
+        `mutation SetCommentReaction($commentId: ID!, $reaction: CommentReaction) {
+          setCommentReaction(commentId: $commentId, reaction: $reaction) { likeCount dislikeCount myReaction }
         }`,
-        { commentId: comment.id },
+        { commentId: comment.id, reaction },
         token,
       );
-      setComment((value) => ({ ...value, ...data.toggleCommentLike, likedByMe: data.toggleCommentLike.liked }));
+      setComment((value) => ({ ...value, ...data.setCommentReaction, likedByMe: data.setCommentReaction.myReaction === "LIKE" }));
     } catch {
       setComment(previous);
     } finally {
-      setLikePending(false);
+      setReactionPending(false);
     }
+  }
+
+  function openSupport(kind: "POINTS" | "ASSET") {
+    if (!currentUser || comment.deleted) return;
+    setSupportAmount("");
+    setSupportModal(kind);
+  }
+
+  async function sendSupport() {
+    if (!currentUser || !supportModal || supportPending) return;
+    const amount = supportAmount.replace(",", ".").trim();
+    if (!amount || Number(amount) <= 0) return;
+    if (supportModal === "POINTS" && Math.trunc(Number(amount)) > availablePoints) {
+      showToast("Você não possui Otaku Points suficientes.", "error");
+      return;
+    }
+    setSupportPending(true);
+    try {
+      const idempotencyKey = globalThis.crypto.randomUUID();
+      if (supportModal === "POINTS") {
+        const data = await graphqlRequest<{ sendCommentPoints: { amount: number } }>(
+          `mutation SendCommentPoints($commentId: ID!, $amount: Int!, $idempotencyKey: String!) { sendCommentPoints(commentId: $commentId, amount: $amount, idempotencyKey: $idempotencyKey) { amount } }`,
+          { commentId: comment.id, amount: Math.trunc(Number(amount)), idempotencyKey }, token,
+        );
+        setComment((value) => ({ ...value, pointsReceived: value.pointsReceived + data.sendCommentPoints.amount }));
+        setAvailablePoints((value) => Math.max(0, value - data.sendCommentPoints.amount));
+        window.dispatchEvent(new Event(SHOP_INVENTORY_EVENT));
+        showToast("Otaku Points enviados ao comentário.", "success");
+      }
+      setSupportModal(null);
+      setSupportAmount("");
+    } catch (supportError) {
+      showError(supportError, "Não foi possível enviar o apoio.");
+    } finally {
+      setSupportPending(false);
+    }
+  }
+
+  function adjustSupportAmount(delta: number) {
+    const current = Number(supportAmount.replace(",", ".")) || 0;
+    const step = 1;
+    const nextValue = current + delta * step;
+    const next = supportModal === "POINTS"
+      ? Math.min(availablePoints, Math.max(0, nextValue))
+      : Math.max(0, nextValue);
+    setSupportAmount(String(Math.trunc(next)));
+  }
+
+  function clearSupportAmountSelection() {
+    const activeElement = document.activeElement;
+    if (activeElement instanceof HTMLInputElement) {
+      activeElement.setSelectionRange(activeElement.value.length, activeElement.value.length);
+      activeElement.blur();
+    }
+    window.getSelection()?.removeAllRanges();
   }
 
   const loadReplies = useCallback(async (offset = 0) => {
@@ -304,6 +389,15 @@ function CommentItem({
     }
   }, [comment.id, token]);
 
+  useEffect(() => {
+    if (autoOpenReplies && !repliesOpen) void loadReplies(0);
+  }, [autoOpenReplies, loadReplies, repliesOpen]);
+
+  useEffect(() => {
+    if (!targetReplyId || !replies.some((reply) => reply.id === targetReplyId)) return;
+    window.requestAnimationFrame(() => document.getElementById(`comment-${targetReplyId}`)?.scrollIntoView({ behavior: "smooth", block: "center" }));
+  }, [replies, targetReplyId]);
+
   async function addReply(content: string) {
     const data = await graphqlRequest<{ createComment: Comment }>(
       `mutation Reply($chapterId: ID!, $parentId: ID!, $content: String!) {
@@ -314,9 +408,7 @@ function CommentItem({
       { chapterId, parentId: replyParentId, content },
       token,
     );
-    if (isReply) {
-      onDeleted?.(data.createComment);
-    } else if (comment.replyCount > 0 && replies.length === 0) {
+    if (comment.replyCount > 0 && replies.length === 0) {
       // Preserve immediate feedback while also hydrating replies that were still collapsed.
       await loadReplies(0);
       setReplies((current) =>
@@ -345,12 +437,13 @@ function CommentItem({
   }
 
   function remove() {
+    if (!isOwner) return;
     setMenuOpen(false);
     setDeleteConfirmOpen(true);
   }
 
   async function confirmRemove() {
-    if (deletePending) return;
+    if (deletePending || !isOwner) return;
     setDeletePending(true);
     try {
       const data = await graphqlRequest<{ deleteComment: Comment }>(
@@ -371,14 +464,8 @@ function CommentItem({
     }
   }
 
-  function receiveReplyFromNested(newReply: Comment) {
-    setReplies((current) => [...current, newReply]);
-    setComment((current) => ({ ...current, replyCount: current.replyCount + 1 }));
-    setRepliesOpen(true);
-  }
-
   return (
-    <article className={`${styles.comment} ${isReply ? styles.reply : ""}`}>
+    <article id={`comment-${comment.id}`} className={`${styles.comment} ${isReply ? styles.reply : ""}`}>
       <Avatar user={comment.author} size={isReply ? "small" : "normal"} frame={authorFrame} frameGradient={authorFrameGradient} />
       <div className={styles.commentBody}>
         <header className={styles.commentHeader}>
@@ -415,14 +502,18 @@ function CommentItem({
         ) : editing && currentUser ? (
           <Composer user={currentUser} frame={authorFrame} frameGradient={authorFrameGradient} initialValue={comment.content} submitLabel="Salvar" onCancel={() => setEditing(false)} onSubmit={edit} />
         ) : (
-          <p className={styles.commentText}>{comment.content}</p>
+          <p className={styles.commentText}>{renderCommentContent(comment.content, Boolean(comment.parentCommentId))}</p>
         )}
 
         {!editing && !comment.deleted && (
           <div className={styles.actions}>
-            <button className={comment.likedByMe ? styles.liked : ""} onClick={toggleLike} disabled={!currentUser || likePending} title={currentUser ? undefined : "Entre para curtir"} aria-label={comment.likedByMe ? "Remover curtida" : "Curtir"}>
-              <FiHeart aria-hidden="true" />
-              <span>{comment.likeCount || "Curtir"}</span>
+            <button className={comment.myReaction === "LIKE" ? styles.reactionActive : ""} onClick={() => void setReaction("LIKE")} disabled={!currentUser || reactionPending} title={currentUser ? "Curtir comentário" : "Entre para curtir"} aria-label="Curtir comentário" aria-pressed={comment.myReaction === "LIKE"}>
+              <BiLike aria-hidden="true" />
+              <span>{comment.likeCount}</span>
+            </button>
+            <button className={comment.myReaction === "DISLIKE" ? styles.reactionActive : ""} onClick={() => void setReaction("DISLIKE")} disabled={!currentUser || reactionPending} title={currentUser ? "Não gostei deste comentário" : "Entre para avaliar"} aria-label="Não gostei deste comentário" aria-pressed={comment.myReaction === "DISLIKE"}>
+              <BiDislike aria-hidden="true" />
+              <span>{comment.dislikeCount}</span>
             </button>
             {currentUser && (
               <button className={styles.replyAction} onClick={() => setReplying((open) => !open)}>
@@ -430,6 +521,21 @@ function CommentItem({
                 <span>Responder</span>
               </button>
             )}
+            {currentUser && currentUser.id !== comment.author.id && (
+              <>
+                <button onClick={() => openSupport("POINTS")} title="Otaku Points" aria-label="Otaku Points para o comentário">
+                  <span className="points-icon" aria-hidden="true">◈</span>
+                  <span>Otaku Points</span>
+                </button>
+              </>
+            )}
+          </div>
+        )}
+
+        {!comment.deleted && (comment.pointsReceived > 0 || comment.digitalAssetTips.length > 0) && (
+          <div className={styles.supportSummary} aria-label="Apoios recebidos">
+            {comment.pointsReceived > 0 && <span><span className="points-icon" aria-hidden="true">◈</span> {comment.pointsReceived.toLocaleString("pt-BR")} Otaku Points</span>}
+            {comment.digitalAssetTips.map((tip) => <span key={tip.asset}><RiTokenSwapLine aria-hidden="true" /> {tip.amount.toLocaleString("pt-BR", { minimumFractionDigits: 4, maximumFractionDigits: 4 })} {tip.asset}</span>)}
           </div>
         )}
 
@@ -446,7 +552,7 @@ function CommentItem({
           />
         )}
 
-        {!isReply && comment.replyCount > 0 && (
+        {comment.replyCount > 0 && (
           <div className={styles.repliesBlock}>
             <button
               className={styles.repliesToggle}
@@ -474,12 +580,13 @@ function CommentItem({
                     equippedAnimation={equippedAnimation}
                     equippedFrameGradient={equippedFrameGradient}
                     equippedFontColor={equippedFontColor}
-                    rootCommentId={comment.id}
+                    pointsBalance={pointsBalance}
+                    assetBalances={assetBalances}
                     onDeleted={(result) => {
                       if (result.id === reply.id) {
                         setReplies((current) => current.filter((item) => item.id !== reply.id));
                         setComment((current) => ({ ...current, replyCount: Math.max(0, current.replyCount - 1) }));
-                      } else receiveReplyFromNested(result);
+                      }
                     }}
                   />
                 ))}
@@ -508,15 +615,30 @@ function CommentItem({
           </section>
         </div>
       )}
+      {supportModal && (
+        <div className={styles.supportBackdrop} onMouseDown={(event) => { if (event.target === event.currentTarget && !supportPending) setSupportModal(null); }}>
+          <section className={styles.supportDialog} role="dialog" aria-modal="true" aria-labelledby={`support-title-${comment.id}`}>
+            <h2 id={`support-title-${comment.id}`}>{supportModal === "POINTS" ? "Enviar Otaku Points" : "Enviar ativo digital"}</h2>
+            <p>Esse envio será uma transação irreversível e não poderá ser desfeito.</p>
+            {supportModal === "ASSET" && <label>Ativo<select value={supportAsset} onChange={(event) => { setSupportAsset(event.target.value); setSupportAmount(""); }} disabled={supportPending}><option>OTK</option><option>BER</option><option>ZEN</option><option>WLG</option><option>DLC</option><option>JNY</option><option>JWL</option><option>DBD</option><option>PKD</option></select></label>}
+            {supportModal === "POINTS" && <div className={styles.pointsBalance}><span>Saldo</span><strong><span className="points-icon" aria-hidden="true">◈</span>{availablePoints.toLocaleString("pt-BR")} Otaku Points</strong></div>}
+            {supportModal === "ASSET" && <div className={styles.pointsBalance}><span>Saldo</span><strong>{availableAssetBalance.toLocaleString("pt-BR", { minimumFractionDigits: 4, maximumFractionDigits: 4 })} {supportAsset}</strong></div>}
+            <div className={styles.quantityField}><span className={styles.quantityLabel}>{supportModal === "POINTS" ? "Quantidade de Otaku Points" : `Quantidade de ${supportAsset}`}</span><div className={styles.quantityControl}><span className={styles.quantityButtonSlot} onMouseDown={(event) => { event.preventDefault(); clearSupportAmountSelection(); }} onClick={() => !supportPending && adjustSupportAmount(-1)} role="button" tabIndex={supportPending ? -1 : 0} aria-label="Diminuir quantidade" aria-disabled={supportPending} onKeyDown={(event) => { if (!supportPending && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); clearSupportAmountSelection(); adjustSupportAmount(-1); } }}><span className={styles.quantityButton} aria-hidden="true">−</span></span><input type="text" inputMode={supportModal === "POINTS" ? "numeric" : "decimal"} value={supportAmount} max={supportModal === "POINTS" ? availablePoints : availableAssetBalance} onChange={(event) => { if (supportModal === "POINTS") { const digits = event.target.value.replace(/\D/g, ""); setSupportAmount(digits ? String(Math.min(Number(digits), availablePoints)) : ""); } else { const raw = event.target.value.replace(",", "."); if (!/^\d*(?:\.\d{0,4})?$/.test(raw)) return; const numeric = Number(raw); setSupportAmount(Number.isFinite(numeric) && numeric > availableAssetBalance ? availableAssetBalance.toFixed(4).replace(/0+$/, "").replace(/\.$/, "") : event.target.value); } }} disabled={supportPending} placeholder={supportModal === "POINTS" ? "Ex.: 10" : "Ex.: 1,0000"} /><span className={styles.quantityButtonSlot} onMouseDown={(event) => { event.preventDefault(); clearSupportAmountSelection(); }} onClick={() => !supportPending && adjustSupportAmount(1)} role="button" tabIndex={supportPending ? -1 : 0} aria-label="Aumentar quantidade" aria-disabled={supportPending || (supportModal === "POINTS" ? Number(supportAmount) >= availablePoints : Number(supportAmount.replace(",", ".")) >= availableAssetBalance)} onKeyDown={(event) => { if (!supportPending && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); clearSupportAmountSelection(); adjustSupportAmount(1); } }}><span className={styles.quantityButton} aria-hidden="true">+</span></span></div></div>
+            <div className={styles.supportActions}><button type="button" onClick={() => setSupportModal(null)} disabled={supportPending}>Cancelar</button><button type="button" className={styles.supportConfirm} onClick={() => void sendSupport()} disabled={supportPending || !supportAmount || Number(supportAmount.replace(",", ".")) <= 0}>{supportPending ? "Enviando…" : "Confirmar envio"}</button></div>
+          </section>
+        </div>
+      )}
     </article>
   );
 }
 
 export function Comments({ chapterId }: { chapterId: string }) {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const { authenticatedUser, authLoading, authToken: token } = useUser();
   const currentUser: User | null = authenticatedUser;
   const { inventory } = useShopInventory(authenticatedUser?.id ?? "demo", authenticatedUser?.username);
+  const [assetBalances, setAssetBalances] = useState<Record<string, number>>({});
   const frameItem = SHOP_ITEMS.find((item) => item.id === inventory.equipped.frame);
   const fontStyleItem = SHOP_ITEMS.find((item) => item.id === inventory.equipped.fontStyle);
   const fontColorItem = SHOP_ITEMS.find((item) => item.id === inventory.equipped.fontColor);
@@ -535,6 +657,36 @@ export function Comments({ chapterId }: { chapterId: string }) {
   const [error, setError] = useState("");
   const requestId = useRef(0);
   const hasLoadedComments = useRef(false);
+  const parentCommentId = searchParams.get("parentCommentId");
+  const targetReplyId = searchParams.get("replyCommentId");
+
+  useEffect(() => {
+    if (!authenticatedUser) {
+      setAssetBalances({});
+      return;
+    }
+
+    let active = true;
+    void graphqlRequest<{ myFinanceWallet: { balances: { asset: string; amount: string }[] } }>(
+      `query CommentFinanceWallet { myFinanceWallet { balances { asset amount } } }`,
+      {},
+      token,
+    ).then((data) => {
+      if (!active) return;
+      setAssetBalances(Object.fromEntries(
+        data.myFinanceWallet.balances.map((balance) => [
+          balance.asset,
+          Number(balance.amount.replace(",", ".")) || 0,
+        ]),
+      ));
+    }).catch(() => {
+      if (active) setAssetBalances({});
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [authenticatedUser, token]);
 
   const loadComments = useCallback(async (offset = 0, selectedSort = sort) => {
     const currentRequest = ++requestId.current;
@@ -552,7 +704,18 @@ export function Comments({ chapterId }: { chapterId: string }) {
         token,
       );
       if (currentRequest !== requestId.current) return;
-      setComments((current) => (offset === 0 ? data.chapterComments.items : [...current, ...data.chapterComments.items]));
+      let loadedItems = data.chapterComments.items;
+      if (offset === 0 && parentCommentId && !loadedItems.some((item) => item.id === parentCommentId)) {
+        try {
+          const thread = await graphqlRequest<{ comment: Comment | null }>(
+            `query CommentThread($id: ID!) { comment(id: $id) { ${COMMENT_FIELDS} } }`,
+            { id: parentCommentId }, token,
+          );
+          if (thread.comment) loadedItems = [thread.comment, ...loadedItems];
+        } catch { /* A conversa continua acessível pela paginação normal. */ }
+      }
+      if (currentRequest !== requestId.current) return;
+      setComments((current) => (offset === 0 ? loadedItems : [...current, ...loadedItems]));
       setTotalCount(data.chapterComments.totalCount);
       setNextOffset(data.chapterComments.nextOffset ?? null);
     } catch (loadError) {
@@ -564,7 +727,7 @@ export function Comments({ chapterId }: { chapterId: string }) {
         setLoadingMore(false);
       }
     }
-  }, [chapterId, sort, token]);
+  }, [chapterId, parentCommentId, sort, token]);
 
   useEffect(() => { loadComments(0, sort); }, [chapterId, sort, token, loadComments]);
 
@@ -585,9 +748,12 @@ export function Comments({ chapterId }: { chapterId: string }) {
   return (
     <section className={styles.commentsSection} aria-labelledby="comments-title">
       <div className={styles.sectionHeader}>
-        <div>
+        <div className={styles.sectionTitle}>
+          <span className={styles.sectionIcon}><GoCommentDiscussion aria-hidden="true" /></span>
+          <div>
           <h2 id="comments-title">Comentários</h2>
           <p>{totalCount} {totalCount === 1 ? "comentário" : "comentários"}</p>
+          </div>
         </div>
         <label className={styles.sortControl}>
           <span>Ordenar por</span>
@@ -643,6 +809,10 @@ export function Comments({ chapterId }: { chapterId: string }) {
               equippedAnimation={equippedAnimation}
               equippedFrameGradient={equippedFrameGradient}
               equippedFontColor={equippedFontColor}
+              pointsBalance={inventory.balance}
+              assetBalances={assetBalances}
+              autoOpenReplies={comment.id === parentCommentId}
+              targetReplyId={comment.id === parentCommentId ? targetReplyId ?? undefined : undefined}
               onDeleted={() => {
                 setComments((current) => current.filter((item) => item.id !== comment.id));
                 setTotalCount((count) => Math.max(0, count - 1));

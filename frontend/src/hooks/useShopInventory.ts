@@ -15,7 +15,9 @@ function inventoryFrom(data: any): ShopInventory {
       id: transaction.id,
       type: transaction.type,
       itemId: transaction.itemId ?? "",
-      itemName: transaction.description,
+      itemName: transaction.type === "CHAPTER_REWARD"
+        ? String(transaction.description ?? "").replace(/( — Capítulo \d+).*/, "$1")
+        : transaction.description,
       amount: transaction.amount,
       createdAt: transaction.createdAt,
     })) : [],
@@ -31,8 +33,8 @@ async function publicInventoryFor(userID: string) {
 }
 
 export function useShopInventory(userID: string, _legacyUsername?: string) {
-  const { authenticatedUser, authToken } = useUser();
-  const isOwner = Boolean(authenticatedUser && authenticatedUser.id === userID && authToken);
+  const { authenticatedUser } = useUser();
+  const isOwner = Boolean(authenticatedUser && authenticatedUser.id === userID);
   const [inventory, setInventory] = useState<ShopInventory>(emptyShopInventory);
   const [ready, setReady] = useState(false);
 
@@ -43,11 +45,11 @@ export function useShopInventory(userID: string, _legacyUsername?: string) {
       return;
     }
     try {
-      if (isOwner && authToken) {
+      if (isOwner) {
         try {
           const data = await graphqlRequest<{ myShopInventory: unknown }>(`query MyShopInventory {
             myShopInventory { balance ownedItemIds equipped { fontStyle fontColor animation frame } transactions { id type amount description itemId createdAt } }
-          }`, {}, authToken);
+          }`);
           setInventory(inventoryFrom(data.myShopInventory));
         } catch {
           setInventory(await publicInventoryFor(userID));
@@ -60,7 +62,7 @@ export function useShopInventory(userID: string, _legacyUsername?: string) {
     } finally {
       setReady(true);
     }
-  }, [authToken, isOwner, userID]);
+  }, [isOwner, userID]);
 
   useEffect(() => {
     let active = true;
@@ -71,11 +73,11 @@ export function useShopInventory(userID: string, _legacyUsername?: string) {
         return;
       }
       try {
-        if (isOwner && authToken) {
+        if (isOwner) {
           try {
             const data = await graphqlRequest<{ myShopInventory: unknown }>(`query MyShopInventory {
               myShopInventory { balance ownedItemIds equipped { fontStyle fontColor animation frame } transactions { id type amount description itemId createdAt } }
-            }`, {}, authToken);
+            }`);
             if (active) setInventory(inventoryFrom(data.myShopInventory));
           } catch {
             const publicInventory = await publicInventoryFor(userID);
@@ -95,14 +97,14 @@ export function useShopInventory(userID: string, _legacyUsername?: string) {
     const sync = () => { if (active) void refresh(); };
     window.addEventListener(SHOP_INVENTORY_EVENT, sync);
     return () => { active = false; window.removeEventListener(SHOP_INVENTORY_EVENT, sync); };
-  }, [authToken, isOwner, refresh, userID]);
+  }, [isOwner, refresh, userID]);
 
   const buyItem = useCallback(async (item: ShopItem) => {
-    if (!authToken || !isOwner) return false;
+    if (!isOwner) return false;
     try {
       const data = await graphqlRequest<{ purchaseShopItem: unknown }>(
         `mutation PurchaseShopItem($itemID: ID!) { purchaseShopItem(itemID: $itemID) { balance ownedItemIds equipped { fontStyle fontColor animation frame } transactions { id type amount description itemId createdAt } } }`,
-        { itemID: item.id }, authToken,
+        { itemID: item.id },
       );
       setInventory(inventoryFrom(data.purchaseShopItem));
       window.dispatchEvent(new Event(SHOP_INVENTORY_EVENT));
@@ -110,32 +112,32 @@ export function useShopInventory(userID: string, _legacyUsername?: string) {
     } catch {
       return false;
     }
-  }, [authToken, isOwner]);
+  }, [isOwner]);
 
   const equipItem = useCallback(async (itemId: string, type: ShopItemType) => {
-    if (!authToken || !isOwner) return false;
+    if (!isOwner) return false;
     try {
       const data = await graphqlRequest<{ setShopItemEquipped: unknown }>(
         `mutation SetShopItemEquipped($itemID: ID, $type: ShopItemType!, $equipped: Boolean!) { setShopItemEquipped(itemID: $itemID, type: $type, equipped: $equipped) { balance ownedItemIds equipped { fontStyle fontColor animation frame } transactions { id type amount description itemId createdAt } } }`,
-        { itemID: itemId, type, equipped: true }, authToken,
+        { itemID: itemId, type, equipped: true },
       );
       setInventory(inventoryFrom(data.setShopItemEquipped));
       window.dispatchEvent(new Event(SHOP_INVENTORY_EVENT));
       return true;
     } catch { return false; }
-  }, [authToken, isOwner]);
+  }, [isOwner]);
 
   const unequipType = useCallback(async (type: ShopItemType) => {
-    if (!authToken || !isOwner) return;
+    if (!isOwner) return;
     try {
       const data = await graphqlRequest<{ setShopItemEquipped: unknown }>(
         `mutation SetShopItemEquipped($type: ShopItemType!, $equipped: Boolean!) { setShopItemEquipped(type: $type, equipped: $equipped) { balance ownedItemIds equipped { fontStyle fontColor animation frame } transactions { id type amount description itemId createdAt } } }`,
-        { type, equipped: false }, authToken,
+        { type, equipped: false },
       );
       setInventory(inventoryFrom(data.setShopItemEquipped));
       window.dispatchEvent(new Event(SHOP_INVENTORY_EVENT));
     } catch { /* Keep the last server-confirmed inventory. */ }
-  }, [authToken, isOwner]);
+  }, [isOwner]);
 
   return { inventory, ready, buyItem, equipItem, unequipType };
 }

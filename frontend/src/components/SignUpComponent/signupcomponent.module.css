@@ -16,7 +16,7 @@
 .signUpBtn:hover:not(:disabled) { background: #2563eb; }
 .signUpBtn:active:not(:disabled) { transform: scale(.985); }
 .signUpBtn:disabled { opacity: .62; cursor: wait; }
-.errorMessage { margin: 10px 0 0; padding: 10px 12px; border-radius: 7px; color: #ffc0cb; background: rgba(59, 130, 246, .12); font-size: .86rem; }
+.errorMessage { margin: 10px 0 0; padding: 10px 12px; border-radius: 7px; color: #bfdbfe; background: rgba(59, 130, 246, .12); font-size: .86rem; }
 .switchAuth { margin-top: 22px; color: #aeb1bd; font-size: .88rem; text-align: center; }
 .switchAuth a { color: #60a5fa; font-weight: 700; text-decoration: none; }
 .switchAuth a:hover { text-decoration: underline; }

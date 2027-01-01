@@ -5,6 +5,7 @@
   "main": "server.ts",
   "scripts": {
     "dev": "node --watch --env-file=.env --import tsx ./src/server.ts",
+    "start": "node --import tsx ./src/server.ts",
     "migrate:users": "node --env-file=.env --import tsx ./src/scripts/migrate-users.ts",
     "migrate:account-role": "node --env-file=.env --import tsx ./src/scripts/migrate-account-role.ts",
     "verify:auth": "node --env-file=.env --import tsx ./src/scripts/verify-auth-integration.ts",
@@ -15,6 +16,7 @@
     "account:role": "node --env-file=.env --import tsx ./src/scripts/set-account-role.ts",
     "verify:catalog": "node --env-file=.env --import tsx ./src/scripts/verify-catalog-integration.ts",
     "verify:translation": "node --env-file=.env --import tsx ./src/scripts/verify-translation-status.ts",
+    "finance:reset-exchange": "node --env-file=.env --import tsx ./src/scripts/reset-finance-exchange.ts",
     "verify:ipfs": "node --env-file=.env --import tsx ./src/scripts/verify-ipfs-reader.ts",
     "typecheck": "tsc --noEmit"
   },
@@ -24,10 +26,11 @@
   "type": "module",
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1106.0",
+    "@aws-sdk/client-sesv2": "^3.1197.0",
     "@fastify/cors": "^11.2.0",
     "@fastify/multipart": "^10.1.0",
     "@helia/unixfs": "^7.2.1",
-    "bcrypt": "^6.0.0",
+    "argon2": "0.45.3",
     "fastify": "^5.8.5",
     "graphql": "^16.14.0",
     "graphql-upload-ts": "^2.2.0",
@@ -39,11 +42,13 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
-    "@types/bcrypt": "^6.0.0",
     "@types/fs-extra": "^11.0.4",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^25.6.2",
     "tsx": "^4.21.0",
     "typescript": "^7.0.2"
+  },
+  "overrides": {
+    "image-size": "^2.0.2"
   }
 }

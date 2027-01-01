@@ -1,9 +1,9 @@
-import { TakoProjectDB } from "../plugins/mongoose";
+import { KrakenDB } from "../plugins/mongoose";
 
 async function migrateAccountRole() {
-  await TakoProjectDB.asPromise();
+  await KrakenDB.asPromise();
 
-  const result = await TakoProjectDB.collection("users").updateMany(
+  const result = await KrakenDB.collection("users").updateMany(
     { accountType: "AEGIS" },
     { $set: { accountType: "HADES" } },
   );
@@ -17,5 +17,5 @@ migrateAccountRole()
     process.exitCode = 1;
   })
   .finally(async () => {
-    await TakoProjectDB.close();
+    await KrakenDB.close();
   });

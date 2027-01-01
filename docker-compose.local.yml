@@ -1,0 +1,61 @@
+services:
+  backend:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    environment:
+      NODE_ENV: development
+      PORT: 5000
+      FRONTEND_PUBLIC_URL: http://localhost
+      API_PUBLIC_URL: http://api.localhost
+      STORAGE_DRIVER: local
+      STORAGE_LOCAL_DIR: /app/uploads
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./backend/src/uploads:/app/uploads
+    networks:
+      - kraken-local
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_GRAPHQL_URL: ${PUBLIC_GRAPHQL_URL}
+        NEXT_PUBLIC_IPFS_GATEWAY: ${PUBLIC_IPFS_GATEWAY}
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      GRAPHQL_URL: http://backend:5000/graphql
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    networks:
+      - kraken-local
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN}
+    ports:
+      - "80:80"
+    volumes:
+      - ./Caddyfile.local:/etc/caddy/Caddyfile:ro
+      - caddy_local_data:/data
+      - caddy_local_config:/config
+    depends_on:
+      - frontend
+      - backend
+    networks:
+      - kraken-local
+
+networks:
+  kraken-local:
+
+volumes:
+  caddy_local_data:
+  caddy_local_config:

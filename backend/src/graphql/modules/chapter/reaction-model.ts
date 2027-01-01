@@ -1,5 +1,5 @@
 import { Schema, Types } from "mongoose";
-import { TakoProjectDB } from "../../../plugins/mongoose";
+import { KrakenDB } from "../../../plugins/mongoose";
 
 interface IChapterReaction {
   chapter: Types.ObjectId;
@@ -17,5 +17,5 @@ const chapterReactionSchema = new Schema<IChapterReaction>(
 );
 chapterReactionSchema.index({ chapter: 1, user: 1 }, { unique: true });
 
-const ChapterReactionModel = TakoProjectDB.model<IChapterReaction>("ChapterReaction", chapterReactionSchema);
+const ChapterReactionModel = KrakenDB.model<IChapterReaction>("ChapterReaction", chapterReactionSchema);
 export { ChapterReactionModel };

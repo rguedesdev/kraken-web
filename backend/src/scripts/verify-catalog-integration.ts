@@ -12,7 +12,7 @@ import { MangaModel } from "../graphql/modules/manga/model";
 import { MediaModel } from "../graphql/modules/media/model";
 import MediaService from "../graphql/modules/media/service";
 import { UserModel } from "../graphql/modules/user/model";
-import { TakoProjectDB } from "../plugins/mongoose";
+import { KrakenDB } from "../plugins/mongoose";
 import { createUserToken } from "../services/auth/create-user-token";
 import { StorageService } from "../services/storage";
 import { jikanService } from "../services/jikan";
@@ -53,7 +53,7 @@ async function makeUser(label: string, accountType: "MEMBER" | "HADES" = "MEMBER
     name: `Teste ${label}`,
     username: `catalog_${label}_${suffix}`,
     email: `catalog-${label}-${suffix}@example.com`,
-    passwordHash: "$2b$12$abcdefghijklmnopqrstuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+    passwordHash: "$argon2id$v=19$m=19456,t=2,p=1$54Sx0dVoKEUB2JJTV73ytw$jPQa6egu8Vi6pyTpB+cGRudhYRxftU4hHDdxcjDJpR8",
     accountType,
   });
   createdUserIDs.push(user._id.toString());
@@ -493,5 +493,5 @@ try {
   await MediaModel.deleteMany({ ownerID: { $in: createdUserIDs } });
   await UserModel.deleteMany({ _id: { $in: createdUserIDs } });
   await app.close();
-  await TakoProjectDB.close();
+  await KrakenDB.close();
 }

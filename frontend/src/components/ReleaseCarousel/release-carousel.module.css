@@ -1,4 +1,4 @@
-.carousel { position: relative; min-height: 340px; margin: 18px 0 28px; overflow: hidden; border: 1px solid rgb(255 255 255 / 10%); border-radius: 16px; background: linear-gradient(110deg, #252938, #222430 64%, #2b2634); color: #f2eff3; isolation: isolate; }
+.carousel { position: relative; min-height: 340px; margin: 18px 0 28px; overflow: hidden; border: 1px solid rgb(255 255 255 / 10%); border-radius: 16px; background: linear-gradient(110deg, #252938, #222430 64%, #303342); color: #f2eff3; isolation: isolate; }
 .backdrop { position: absolute; z-index: -2; inset: -25px; overflow: hidden; opacity: .48; filter: blur(6px) saturate(.85); animation: backdropFade 420ms ease both; }
 .backdrop img { width: 100%; height: 100%; object-fit: cover; }
 .carousel::before { position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, #20232fd9 0%, #242735c7 42%, #24273591 100%); content: ""; }

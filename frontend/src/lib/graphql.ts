@@ -14,6 +14,13 @@ interface GraphQLErrorResponse {
   extensions?: { code?: string };
 }
 
+function userFacingGraphQLError(message: string) {
+  const technicalError = /Only servers in a sharded cluster|active transaction number|Transaction numbers are only allowed|MongoServerError|MongoNetworkError|WriteConflict|NoSuchTransaction/i.test(message);
+  if (!technicalError) return message;
+  console.error("Erro técnico retornado pelo GraphQL:", message);
+  return "Não foi possível concluir a operação agora. Tente novamente.";
+}
+
 export class GraphQLRequestError extends Error {
   code?: string;
 
@@ -41,6 +48,7 @@ export async function graphqlRequest<T>(
     try {
       response = await fetch(url, {
         method: "POST",
+        credentials: "include",
         headers: {
           "Content-Type": "application/json",
           ...(requestToken ? { Authorization: `Bearer ${requestToken}` } : {}),
@@ -65,7 +73,7 @@ export async function graphqlRequest<T>(
 
   if (!response.ok || payload?.errors?.length || !payload?.data) {
     throw new GraphQLRequestError(
-      payload?.errors?.[0]?.message ?? "Não foi possível se comunicar com o servidor.",
+      userFacingGraphQLError(payload?.errors?.[0]?.message ?? "Não foi possível se comunicar com o servidor."),
       payload?.errors?.[0]?.extensions?.code,
     );
   }

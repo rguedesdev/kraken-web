@@ -11,6 +11,14 @@ const userTypeDefs = /* GraphQL */ `
   type Mutation {
     signUp(data: SignUpInput!): AuthPayload!
     signIn(data: SignInInput!): AuthPayload!
+    completeTwoFactorSignIn(challengeID: String!, code: String, recoveryCode: String): AuthPayload!
+    requestPasswordReset(login: String!): Boolean!
+    resetPassword(token: String!, newPassword: String!, confirmPassword: String!, twoFactorCode: String): Boolean!
+    changePassword(currentPassword: String!, newPassword: String!, confirmPassword: String!, twoFactorCode: String): Boolean!
+    beginTwoFactorSetup(method: TwoFactorMethod!): TwoFactorSetup!
+    confirmTwoFactorSetup(code: String!): User!
+    disableTwoFactor(password: String!, code: String): User!
+    signOut: Boolean!
     updateMyProfile(data: UpdateProfileInput!): User!
     toggleUserFollow(userID: ID!): UserFollowResult!
     purchaseShopItem(itemID: ID!): ShopInventory!
@@ -54,6 +62,9 @@ const userTypeDefs = /* GraphQL */ `
   }
 
   type UserPreferences { showAdultContent: Boolean! }
+  enum TwoFactorMethod { APP EMAIL }
+  type UserTwoFactor { enabled: Boolean!, method: TwoFactorMethod }
+  type TwoFactorSetup { method: TwoFactorMethod!, secret: String, otpauthURI: String, recoveryCodes: [String!]! }
   type UserProfileStats {
     mangasRead: Int!
     chaptersRead: Int!
@@ -91,6 +102,7 @@ const userTypeDefs = /* GraphQL */ `
     accountType: AccountType!
     subscription: UserSubscription!
     preferences: UserPreferences!
+    twoFactor: UserTwoFactor!
     profileStats: UserProfileStats!
     socialMedias: UserSocialMedias!
     trackers: UserTrackers!
@@ -99,10 +111,7 @@ const userTypeDefs = /* GraphQL */ `
     groups: [Group!]!
   }
 
-  type AuthPayload {
-    user: User!
-    token: String!
-  }
+  type AuthPayload { user: User!, token: String, requiresTwoFactor: Boolean!, challengeID: String, twoFactorMethod: TwoFactorMethod }
 
   input SignUpInput {
     name: String!

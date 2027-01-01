@@ -21,6 +21,12 @@ import { mediaTypeDefs } from "./modules/media/schema";
 import { mediaResolvers } from "./modules/media/resolver";
 import { adminTypeDefs } from "./modules/admin/schema";
 import { adminResolvers } from "./modules/admin/resolver";
+import { notificationTypeDefs } from "./modules/notification/schema";
+import { notificationResolvers } from "./modules/notification/resolver";
+import { analyticsTypeDefs } from "./modules/analytics/schema";
+import { analyticsResolvers } from "./modules/analytics/resolver";
+import { financeTypeDefs } from "./modules/finance/schema";
+import { financeResolvers } from "./modules/finance/resolver";
 
 const schema = [
   userTypeDefs,
@@ -30,6 +36,9 @@ const schema = [
   commentTypeDefs,
   mediaTypeDefs,
   adminTypeDefs,
+  notificationTypeDefs,
+  analyticsTypeDefs,
+  financeTypeDefs,
 ];
 
 const resolvers = {
@@ -41,6 +50,9 @@ const resolvers = {
     ...commentResolvers.Query,
     ...mediaResolvers.Query,
     ...adminResolvers.Query,
+    ...notificationResolvers.Query,
+    ...analyticsResolvers.Query,
+    ...financeResolvers.Query,
   },
   Mutation: {
     ...userResolvers.Mutation,
@@ -49,6 +61,9 @@ const resolvers = {
     ...chapterResolvers.Mutation,
     ...commentResolvers.Mutation,
     ...adminResolvers.Mutation,
+    ...notificationResolvers.Mutation,
+    ...analyticsResolvers.Mutation,
+    ...financeResolvers.Mutation,
   },
   User: {
     ...userResolvers.User,
@@ -79,6 +94,7 @@ const resolvers = {
   },
   Media: { ...mediaResolvers.Media },
   AdminManga: { ...adminResolvers.AdminManga },
+  Notification: { ...notificationResolvers.Notification },
 };
 
 export { schema, resolvers };

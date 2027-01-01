@@ -66,8 +66,8 @@
 }
 
 .btnAdd[aria-pressed="true"]:hover:not(:disabled) {
-  border-color: rgb(255 113 133 / 48%);
-  background: rgb(255 75 103 / 10%);
+  border-color: rgb(96 165 250 / 48%);
+  background: rgb(59 130 246 / 10%);
 }
 
 .btnAdd:focus-visible {
@@ -76,7 +76,7 @@
 }
 
 .btnAdd:disabled { cursor: wait; opacity: .7; }
-.libraryError { margin: 6px 0 0; color: #ff9daf; font-size: .76rem; line-height: 1.4; }
+.libraryError { margin: 6px 0 0; color: #93c5fd; font-size: .76rem; line-height: 1.4; }
 .libraryLogin { display: block; margin-top: 8px; color: #bfdbfe; font-size: .75rem; text-align: center; text-decoration: none; }
 .libraryLogin:hover { color: #fff; text-decoration: underline; }
 
@@ -95,7 +95,7 @@
 }
 
 .mangaTitle {
-  font-size: 1.5em;
+  font-size: clamp(1.45rem, 3vw, 1.9rem);
   font-weight: bold;
   margin-bottom: 10px;
 }
@@ -191,9 +191,9 @@
 
 .officialStatus strong[data-status="PAUSED"],
 .officialStatus strong[data-status="HIATUS"] {
-  border-color: rgb(210 174 104 / 18%);
-  background: rgb(210 174 104 / 8%);
-  color: #d6bf91;
+  border-color: rgb(147 197 253 / 18%);
+  background: rgb(147 197 253 / 8%);
+  color: #bfdbfe;
 }
 
 .translationsContainer {
@@ -291,9 +291,9 @@
 
 .translations b[data-status="PAUSED"],
 .translations b[data-status="HIATUS"] {
-  border-color: rgb(210 174 104 / 18%);
-  background: rgb(210 174 104 / 8%);
-  color: #d6bf91;
+  border-color: rgb(147 197 253 / 18%);
+  background: rgb(147 197 253 / 8%);
+  color: #bfdbfe;
 }
 
 .translations b[data-status="UNKNOWN"] {
@@ -591,7 +591,7 @@
 }
 
 .animeplanet {
-  background-color: #ff7f00;
+  background-color: #3b82f6;
 }
 
 .anidb {
@@ -599,7 +599,7 @@
 }
 
 .aniplanet {
-  background-color: #fd5341;
+  background-color: #60a5fa;
   border-radius: 5px;
   padding: 2px 10px;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
@@ -655,7 +655,7 @@
 }
 
 .rakuten {
-  background-color: #bb0000;
+  background-color: #2563eb;
   border-radius: 5px;
   padding: 2px 10px;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
@@ -678,4 +678,60 @@
   justify-content: center;
   align-items: center;
   cursor: pointer;
+}
+
+@media (max-width: 720px) {
+  .mangaInfoContainer {
+    flex-direction: column;
+    gap: 20px;
+    padding: 16px;
+  }
+
+  .mangaInfoContainer > div:first-child {
+    display: grid;
+    justify-items: center;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .mangaWrapper {
+    width: min(100%, 220px);
+    height: auto;
+  }
+
+  .btnWrapper {
+    width: min(100%, 320px);
+    margin-top: 2px;
+  }
+
+  .mangaInfo {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .mangaTitle {
+    overflow-wrap: anywhere;
+    font-size: clamp(1.45rem, 8vw, 1.9rem);
+  }
+
+  .sinopse {
+    overflow-wrap: anywhere;
+    line-height: 1.55;
+  }
+
+  .translations > a {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 420px) {
+  .mangaInfoContainer {
+    padding: 14px;
+    border-radius: 10px;
+  }
+
+  .mangaWrapper {
+    width: min(100%, 190px);
+  }
 }

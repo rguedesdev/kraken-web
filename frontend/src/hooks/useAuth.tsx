@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 
 import {
   clearAuthToken,
-  getAuthToken,
   isAuthStorageKey,
   saveAuthToken,
 } from "@/lib/auth";
@@ -30,9 +29,10 @@ type AuthenticatedUser = {
   accountType: string;
   subscription: Subscription;
   preferences: { showAdultContent: boolean };
+  twoFactor: { enabled: boolean; method?: "APP" | "EMAIL" | null };
 };
 
-type AuthPayload = { user: AuthenticatedUser; token: string };
+type AuthPayload = { user: AuthenticatedUser; token?: string | null; requiresTwoFactor: boolean; challengeID?: string | null; twoFactorMethod?: "APP" | "EMAIL" | null };
 
 type SignUpData = {
   name: string;
@@ -46,6 +46,7 @@ const AUTH_USER_FIELDS = `
   id name username email profilePicture accountType
   subscription { plan status startedAt expiresAt renewalAt autoRenew source }
   preferences { showAdultContent }
+  twoFactor { enabled method }
 `;
 
 function useAuth() {
@@ -56,7 +57,8 @@ function useAuth() {
   const router = useRouter();
 
   const logout = useCallback(
-    (redirect = true) => {
+    async (redirect = true) => {
+      await graphqlRequest<{ signOut: boolean }>("mutation SignOut { signOut }", {}, null).catch(() => undefined);
       clearAuthToken();
       setAuthToken(null);
       setAuthenticatedUser(null);
@@ -73,28 +75,15 @@ function useAuth() {
 
     async function restoreSession() {
       const currentRestoreID = ++restoreID;
-      const token = getAuthToken();
-
-      if (!token) {
-        if (active) {
-          setAuthToken(null);
-          setAuthenticatedUser(null);
-          setAuthLoading(false);
-        }
-        return;
-      }
-
       let retrying = false;
       try {
         const { me } = await graphqlRequest<{ me: AuthenticatedUser }>(
           `query RestoreSession { me { ${AUTH_USER_FIELDS} } }`,
           {},
-          token,
         );
         if (active && currentRestoreID === restoreID) {
-          saveAuthToken(token);
-          setAuthToken(token);
           setAuthenticatedUser(me);
+          setAuthToken(null);
         }
       } catch (error) {
         if (!active || currentRestoreID !== restoreID) return;
@@ -102,7 +91,7 @@ function useAuth() {
           error instanceof GraphQLRequestError &&
           error.code === "UNAUTHENTICATED"
         ) {
-          logout(false);
+          void logout(false);
         } else {
           retrying = true;
           retryTimer = setTimeout(() => void restoreSession(), 2_000);
@@ -127,8 +116,8 @@ function useAuth() {
   }, [logout]);
 
   function authenticate(payload: AuthPayload, redirectTo: string) {
-    saveAuthToken(payload.token);
-    setAuthToken(payload.token);
+    saveAuthToken();
+    setAuthToken(null);
     setAuthenticatedUser(payload.user);
     setAuthLoading(false);
     router.replace(redirectTo);
@@ -141,19 +130,29 @@ function useAuth() {
   async function signIn(login: string, password: string, redirectTo = "/") {
     const { signIn: payload } = await graphqlRequest<{ signIn: AuthPayload }>(
       `mutation SignIn($data: SignInInput!) {
-        signIn(data: $data) { user { ${AUTH_USER_FIELDS} } token }
+        signIn(data: $data) { user { ${AUTH_USER_FIELDS} } token requiresTwoFactor challengeID twoFactorMethod }
       }`,
       { data: { login, password } },
       null,
     );
-    authenticate(payload, redirectTo);
+    if (payload.token) authenticate(payload, redirectTo);
+    return payload;
+  }
+
+  async function completeTwoFactorSignIn(challengeID: string, code?: string, recoveryCode?: string, redirectTo = "/") {
+    const { completeTwoFactorSignIn: payload } = await graphqlRequest<{ completeTwoFactorSignIn: AuthPayload }>(
+      `mutation CompleteTwoFactorSignIn($challengeID: String!, $code: String, $recoveryCode: String) { completeTwoFactorSignIn(challengeID: $challengeID, code: $code, recoveryCode: $recoveryCode) { user { ${AUTH_USER_FIELDS} } token requiresTwoFactor challengeID twoFactorMethod } }`,
+      { challengeID, code: code || null, recoveryCode: recoveryCode || null },
+      null,
+    );
+    if (payload.token) authenticate(payload, redirectTo);
     return payload;
   }
 
   async function signUp(data: SignUpData, redirectTo = "/") {
     const { signUp: payload } = await graphqlRequest<{ signUp: AuthPayload }>(
       `mutation SignUp($data: SignUpInput!) {
-        signUp(data: $data) { user { ${AUTH_USER_FIELDS} } token }
+        signUp(data: $data) { user { ${AUTH_USER_FIELDS} } token requiresTwoFactor challengeID twoFactorMethod }
       }`,
       { data },
       null,
@@ -169,6 +168,7 @@ function useAuth() {
     userAuthenticated: Boolean(authenticatedUser),
     signIn,
     signUp,
+    completeTwoFactorSignIn,
     logout,
     updateAuthenticatedUser,
   };

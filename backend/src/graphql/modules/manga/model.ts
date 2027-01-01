@@ -1,4 +1,4 @@
-import { TakoProjectDB } from "../../../plugins/mongoose";
+import { KrakenDB } from "../../../plugins/mongoose";
 import { Schema, Types } from "mongoose";
 
 interface ITrackers {
@@ -112,6 +112,6 @@ mangaSchema.index(
   { unique: true, partialFilterExpression: { "externalMetadata.malId": { $type: "number" } } },
 );
 
-const MangaModel = TakoProjectDB.model<IManga>("Manga", mangaSchema);
+const MangaModel = KrakenDB.model<IManga>("Manga", mangaSchema);
 
 export { MangaModel };

@@ -4,6 +4,7 @@ const commentTypeDefs = /* GraphQL */ `
     OLDEST
     MOST_LIKED
   }
+  enum CommentReaction { LIKE DISLIKE }
 
   type CommentAuthor {
     id: ID!
@@ -23,9 +24,15 @@ const commentTypeDefs = /* GraphQL */ `
     edited: Boolean!
     deleted: Boolean!
     likeCount: Int!
+    dislikeCount: Int!
     likedByMe: Boolean!
+    myReaction: CommentReaction
     replyCount: Int!
+    pointsReceived: Int!
+    digitalAssetTips: [CommentAssetTip!]!
   }
+
+  type CommentAssetTip { asset: String!, amount: Float! }
 
   type CommentConnection {
     items: [Comment!]!
@@ -40,6 +47,7 @@ const commentTypeDefs = /* GraphQL */ `
   }
 
   extend type Query {
+    comment(id: ID!): Comment
     chapterComments(
       chapterId: ID!
       sort: CommentSort = NEWEST
@@ -59,7 +67,13 @@ const commentTypeDefs = /* GraphQL */ `
     editComment(commentId: ID!, content: String!): Comment!
     deleteComment(commentId: ID!): Comment!
     toggleCommentLike(commentId: ID!): CommentLikeResult!
+    setCommentReaction(commentId: ID!, reaction: CommentReaction): CommentReactionResult!
+    sendCommentPoints(commentId: ID!, amount: Int!, idempotencyKey: String!): CommentSupportResult!
+    sendCommentAsset(commentId: ID!, asset: String!, amount: String!, idempotencyKey: String!): CommentSupportResult!
   }
+
+  type CommentSupportResult { id: ID!, kind: String!, amount: Float!, asset: String, createdAt: String! }
+  type CommentReactionResult { likeCount: Int!, dislikeCount: Int!, myReaction: CommentReaction }
 `;
 
 export { commentTypeDefs };

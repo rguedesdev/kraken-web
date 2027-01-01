@@ -23,7 +23,7 @@ function InputComponent({
   inputName,
   required = false,
   inputID,
-  autoComplete,
+  autoComplete = "off",
   minLength,
   maxLength,
   error,

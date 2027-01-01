@@ -1,0 +1,54 @@
+services:
+  backend:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    env_file:
+      - .env.production
+    expose:
+      - "5000"
+    networks:
+      - kraken
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_GRAPHQL_URL: ${PUBLIC_GRAPHQL_URL}
+        NEXT_PUBLIC_IPFS_GATEWAY: ${PUBLIC_IPFS_GATEWAY:-https://dweb.link/ipfs/}
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      GRAPHQL_URL: http://backend:5000/graphql
+    expose:
+      - "3000"
+    depends_on:
+      - backend
+    networks:
+      - kraken
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN}
+      API_DOMAIN: ${API_DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - frontend
+      - backend
+    networks:
+      - kraken
+
+networks:
+  kraken:
+
+volumes:
+  caddy_data:
+  caddy_config:

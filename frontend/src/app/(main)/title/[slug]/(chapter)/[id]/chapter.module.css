@@ -16,13 +16,13 @@
 }
 
 .commentsContainer {
-  width: min(100% - 32px, 1100px);
+  width: min(100% - 32px, 1440px);
   margin: 24px auto 0;
 }
 
 @media (max-width: 600px) {
   .commentsContainer {
-    width: min(100% - 24px, 1100px);
+    width: min(100% - 20px, 1440px);
     margin-top: 20px;
   }
   .adContainer { width: min(100% - 20px, 1440px); }

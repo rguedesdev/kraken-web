@@ -120,7 +120,7 @@
 }
 
 .filterGroup legend {
-  padding: 0 7px;
+  padding: 0 3px;
   color: #e7e8ed;
   font-size: 0.88rem;
   font-weight: 700;
@@ -241,6 +241,19 @@
   color: #b8bdca;
   font-size: 0.9rem;
   text-align: center;
+}
+
+.catalogLoader {
+  width: 24px;
+  height: 24px;
+  border: 3px solid #ffffff24;
+  border-top-color: #60a5fa;
+  border-radius: 50%;
+  animation: catalogSpin .75s linear infinite;
+}
+
+@keyframes catalogSpin {
+  to { transform: rotate(360deg); }
 }
 
 .catalogFeedStatus button {
@@ -414,8 +427,6 @@
   transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
 
   position: relative;
-  will-change: transform;
-  backface-visibility: hidden;
   z-index: 0;
   cursor: pointer;
 }
@@ -429,12 +440,14 @@
   animation: none;
 }
 
-.cardLink { position: absolute; z-index: 1; inset: 0; display: block; border-radius: inherit; color: inherit; text-decoration: none; }
+.cardShell { position: relative; min-width: 0; }
+.cardLink { display: block; border-radius: inherit; color: inherit; text-decoration: none; }
+.cardLink figure { margin: 0; }
 .cardLink:focus-visible { outline: 2px solid #93c5fd; outline-offset: 3px; }
-.removeFromLibrary { position: absolute; z-index: 2; top: 8px; right: 8px; display: block; width: 30px; height: 30px; padding: 0; border: 1px solid #ff7185; border-radius: 8px; background: #8f263b; color: #fff; cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease; }
+.removeFromLibrary { position: absolute; z-index: 2; top: 8px; right: 8px; display: block; width: 30px; height: 30px; padding: 0; border: 1px solid #60a5fa; border-radius: 8px; background: #2563a6; color: #fff; cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease; }
 .removeFromLibrary::before,.removeFromLibrary::after { position: absolute; top: 50%; left: 50%; width: 13px; height: 2px; border-radius: 1px; background: currentColor; content: ""; transform: translate(-50%, -50%) rotate(45deg); }
 .removeFromLibrary::after { transform: translate(-50%, -50%) rotate(-45deg); }
-.removeFromLibrary:hover { border-color: rgb(255 154 170 / 85%); background: rgb(168 50 73 / 68%); }
+.removeFromLibrary:hover { border-color: rgb(147 197 253 / 85%); background: rgb(37 99 235 / 80%); }
 .removeFromLibrary:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }
 
 .mangaCard:hover {
@@ -443,10 +456,7 @@
   box-shadow: 0 8px 15px rgba(0, 0, 0, 0.25);
 }
 
-.groupResultCard:focus-visible,
-.mangaCard:focus-within {
-  transform: translateY(-5px);
-}
+.groupResultCard:focus-visible { transform: translateY(-5px); }
 
 .mangaWraper {
   position: relative;

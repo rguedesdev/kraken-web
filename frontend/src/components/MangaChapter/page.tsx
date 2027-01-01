@@ -55,7 +55,7 @@ function MangaChapter({
   const canvasRef = useRef<HTMLDivElement>(null);
   const toolbarRef = useRef<HTMLDivElement>(null);
   const footerRef = useRef<HTMLElement>(null);
-  const { authToken, authenticatedUser } = useUser();
+  const { authToken, authenticatedUser, userAuthenticated } = useUser();
   const { showToast } = useToast();
   const [reaction, setReaction] = useState<"LIKE" | "DISLIKE" | null>(chapter.myReaction);
   const [likeCount, setLikeCount] = useState(chapter.likeCount);
@@ -102,7 +102,7 @@ function MangaChapter({
   }
 
   async function setChapterReaction(nextReaction: "LIKE" | "DISLIKE") {
-    if (!authToken || reactionPending) return;
+    if (!userAuthenticated || reactionPending) return;
     setReactionPending(true);
     try {
       const data = await graphqlRequest<{ setChapterReaction: { likeCount: number; dislikeCount: number; myReaction: "LIKE" | "DISLIKE" | null } }>(
@@ -130,7 +130,7 @@ function MangaChapter({
   }, [isFullscreen]);
 
   const reportPagesToReaderNode = useCallback((pageIndexes: number[]) => {
-    if (!authToken || !readerUserID || pageIndexes.length === 0) return;
+    if (!userAuthenticated || !readerUserID || pageIndexes.length === 0) return;
     const keys = pageIndexes
       .filter((index) => Number.isInteger(index) && index >= 0 && index < pages.length)
       .map((index) => `${readerUserID}:${chapter.id}:${index}`)
@@ -161,7 +161,7 @@ function MangaChapter({
         retry(indexes);
       }
     })();
-  }, [authToken, chapter.id, pages.length, readerUserID]);
+  }, [authToken, chapter.id, pages.length, readerUserID, userAuthenticated]);
 
   useEffect(() => () => {
     readerRetryTimers.current.forEach(clearTimeout);
@@ -261,7 +261,7 @@ function MangaChapter({
   }, [chapter.id, authToken, currentPage, pages.length]);
 
   useEffect(() => {
-    if (!authToken || !readerUserID || !pages.length) return;
+    if (!userAuthenticated || !readerUserID || !pages.length) return;
     let active = true;
     const reportProgress = async () => {
       if (!active || document.visibilityState !== "visible" || readingProgressPending.current) return;
@@ -280,7 +280,7 @@ function MangaChapter({
     void reportProgress();
     const timer = window.setInterval(() => void reportProgress(), 15_000);
     return () => { active = false; window.clearInterval(timer); };
-  }, [chapter.id, authToken, readerUserID, currentPage, pages.length, showToast]);
+  }, [chapter.id, authToken, userAuthenticated, readerUserID, currentPage, pages.length, showToast]);
 
   useEffect(() => {
     const saved = localStorage.getItem("readerMode");
@@ -605,10 +605,10 @@ function MangaChapter({
           <strong>Capítulo {chapter.chapterNumber} concluído</strong>
         </div>
         <div className={styles.chapterReactions} aria-label="Avalie este capítulo">
-          <button type="button" className={`${reaction === "LIKE" ? styles.reactionActive : ""} ${reactionPending ? styles.reactionPending : ""}`} onClick={() => void setChapterReaction("LIKE")} disabled={!authToken} aria-disabled={reactionPending} title={authToken ? "Curtir capítulo" : "Entre para curtir"} aria-pressed={reaction === "LIKE"}>
+          <button type="button" className={`${reaction === "LIKE" ? styles.reactionActive : ""} ${reactionPending ? styles.reactionPending : ""}`} onClick={() => void setChapterReaction("LIKE")} disabled={!userAuthenticated} aria-disabled={reactionPending} title={userAuthenticated ? "Curtir capítulo" : "Entre para curtir"} aria-pressed={reaction === "LIKE"}>
             <BiLike aria-hidden="true" /><span>{likeCount}</span>
           </button>
-          <button type="button" className={`${reaction === "DISLIKE" ? styles.reactionActive : ""} ${reactionPending ? styles.reactionPending : ""}`} onClick={() => void setChapterReaction("DISLIKE")} disabled={!authToken} aria-disabled={reactionPending} title={authToken ? "Não gostei deste capítulo" : "Entre para avaliar"} aria-pressed={reaction === "DISLIKE"}>
+          <button type="button" className={`${reaction === "DISLIKE" ? styles.reactionActive : ""} ${reactionPending ? styles.reactionPending : ""}`} onClick={() => void setChapterReaction("DISLIKE")} disabled={!userAuthenticated} aria-disabled={reactionPending} title={userAuthenticated ? "Não gostei deste capítulo" : "Entre para avaliar"} aria-pressed={reaction === "DISLIKE"}>
             <BiDislike aria-hidden="true" /><span>{dislikeCount}</span>
           </button>
         </div>

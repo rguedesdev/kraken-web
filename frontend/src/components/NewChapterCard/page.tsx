@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BiHash } from "react-icons/bi";
+import { HiOutlineBookOpen } from "react-icons/hi2";
 import { ImMakeGroup } from "react-icons/im";
 import { MdAccessTime } from "react-icons/md";
 
@@ -102,7 +103,15 @@ function NewChapterCard({ chapters: initialChapters, hasMore: initialHasMore = f
     return () => observer.disconnect();
   }, [authLoading, hasMore, loadError, loadNextPage]);
 
-  if (releases.length === 0) return <p>Nenhum capítulo publicado até o momento.</p>;
+  if (releases.length === 0) return (
+    <div className={styles.emptyState} role="status">
+      <span className={styles.emptyIcon} aria-hidden="true"><HiOutlineBookOpen /></span>
+      <div className={styles.emptyCopy}>
+        <h2>Nenhum lançamento por aqui ainda</h2>
+        <p>Assim que um novo capítulo for publicado, ele aparecerá nesta lista.</p>
+      </div>
+    </div>
+  );
 
   const columns = viewport.columns;
   const totalRows = Math.ceil(releases.length / columns);

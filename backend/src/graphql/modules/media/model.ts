@@ -1,5 +1,5 @@
 import { Schema, Types } from "mongoose";
-import { TakoProjectDB } from "../../../plugins/mongoose";
+import { KrakenDB } from "../../../plugins/mongoose";
 import type { MediaPurpose } from "../../../config/media";
 
 export type MediaResourceType = "USER" | "GROUP" | "MANGA";
@@ -14,5 +14,5 @@ const schema = new Schema<IMedia>({
   resourceID: { type: Schema.Types.ObjectId, default: null, index: true }, orphanedAt: { type: Date, default: null, index: true },
 }, { timestamps: true });
 schema.index({ resourceType: 1, resourceID: 1 });
-const MediaModel = TakoProjectDB.model<IMedia>("Media", schema);
+const MediaModel = KrakenDB.model<IMedia>("Media", schema);
 export { MediaModel };

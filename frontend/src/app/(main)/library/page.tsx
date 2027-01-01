@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { LuSquareLibrary } from "react-icons/lu";
 
 import { useUser } from "@/context/UserContext";
+import { RequireAuth } from "@/components/RequireAuth/page";
 import { MangaCard } from "@/components/MangaCard/page";
 import { graphqlRequest } from "@/lib/graphql";
 import type { Manga } from "@/lib/catalog";
@@ -70,6 +71,7 @@ export default function LibraryPage() {
   }
 
   return (
+    <RequireAuth>
     <main className={styles.page}>
       <header className={styles.hero}>
         <span className={styles.heroIcon}><LuSquareLibrary aria-hidden="true" /></span>
@@ -83,5 +85,6 @@ export default function LibraryPage() {
             : mangas.length === 0 ? <section className={styles.empty}><h2>Sua biblioteca está vazia</h2><p>Visite uma obra e use “Adicionar à Biblioteca” para guardá-la aqui.</p><Link href="/mangas">Explorar obras</Link></section>
               : <MangaCard pageTitle="Minha biblioteca" mangas={mangas} translations={mangas.flatMap((manga) => manga.translations ?? [])} showSectionHeader={false} onRemove={(mangaID) => void removeManga(mangaID)} />}
     </main>
+    </RequireAuth>
   );
 }

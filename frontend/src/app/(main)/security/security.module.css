@@ -1,0 +1,37 @@
+.page {
+  width: min(1200px, calc(100% - 32px));
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto 56px;
+  color: #f2eff3;
+}
+
+.pageTitle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 20px;
+  padding: 16px 20px;
+  border: 1px solid #ffffff12;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #343b4d, #303342 70%);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 12%);
+  color: #f7f8fb;
+  font-size: 1.55rem;
+  line-height: 1.15;
+  font-weight: 700;
+}
+
+.pageTitleIcon {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  place-items: center;
+  border: 1px solid rgb(96 165 250 / 20%);
+  border-radius: 12px;
+  background: rgb(59 130 246 / 10%);
+  color: #93c5fd;
+}
+
+.pageTitleIcon svg { width: 30px; height: 30px; }

@@ -3,6 +3,7 @@
 import Link from "next/link";
 
 import { useUser } from "@/context/UserContext";
+import { RequireAuth } from "@/components/RequireAuth/page";
 import { useShopInventory } from "@/hooks/useShopInventory";
 import { SHOP_ITEMS, type ShopItemType } from "@/lib/otamart";
 import { AvatarFrame } from "@/components/AvatarFrame/page";
@@ -15,6 +16,7 @@ export default function InventoryPage() {
   const { inventory, ready, equipItem, unequipType } = useShopInventory(accountKey, authenticatedUser?.username);
 
   return (
+    <RequireAuth>
     <main className={styles.page}>
       <header className={styles.hero}>
         <div>
@@ -66,5 +68,6 @@ export default function InventoryPage() {
         </section>
       )}
     </main>
+    </RequireAuth>
   );
 }

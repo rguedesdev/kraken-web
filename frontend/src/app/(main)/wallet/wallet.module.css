@@ -1,28 +1,46 @@
 .page { width: min(1200px, calc(100% - 32px)); min-height: 100vh; min-height: 100dvh; margin: 0 auto 56px; color: #f2eff3; }
-.hero { display: flex; align-items: center; gap: 18px; margin: 20px 0 26px; padding: 25px 28px; border: 1px solid #ffffff12; border-radius: 14px; background: linear-gradient(135deg, #343b4d, #303342 70%); box-shadow: 0 10px 28px #0002; }
+.hero { display: flex; align-items: center; gap: 18px; margin: 0 0 26px; padding: 25px 28px; border: 1px solid #ffffff12; border-radius: 14px; background: linear-gradient(135deg, #343b4d, #303342 70%); box-shadow: 0 10px 28px #0002; }
 .heroIcon { display: grid; width: 52px; height: 52px; flex: 0 0 52px; place-items: center; border-radius: 13px; background: #3b82f61c; color: #93c5fd; font-size: 1.6rem; }
 .hero > div { min-width: 0; flex: 1; }
 .hero h1 { margin-top: 4px; color: #f6f5f8; font-family: inherit; font-size: clamp(1.6rem, 4vw, 2rem); font-weight: 700; letter-spacing: normal; }
 .balanceCard { display: grid; gap: 10px; padding: 25px 28px; border: 1px solid #8ab5ff30; border-radius: 16px; background: radial-gradient(ellipse at 90% 0%, #477ce42b, transparent 55%), linear-gradient(135deg, #1b2133, #171a26); box-shadow: 0 18px 50px #0507114d; }
 .balanceLabel, .balanceNote { color: #aeb4c4; font-size: .84rem; }
-.balanceCard strong { display: flex; align-items: center; gap: 9px; font-size: clamp(2rem, 5vw, 2.7rem); font-variant-numeric: tabular-nums; }
+.balanceCard strong { display: flex; align-items: center; gap: var(--points-gap); font-size: clamp(2rem, 5vw, 2.7rem); font-variant-numeric: tabular-nums; }
+.balanceCard strong :global(.points-icon) { transform: translateY(-3px); }
 .balanceCard strong svg { color: #8eb7ff; font-size: 1.7rem; }
 .balanceCard strong small { align-self: center; color: #adb3c1; font-size: .82rem; font-weight: 650; }
 .walletActions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 .walletActions button { min-height: 32px; padding: 0 11px; border: 1px solid rgb(96 165 250 / 28%); border-radius: 7px; background: rgb(59 130 246 / 15%); color: #bfdbfe; font: inherit; font-size: .72rem; font-weight: 700; cursor: pointer; }
 .walletActions button:hover { border-color: #60a5fa; background: #3b82f6; color: #fff; }
 .walletActions button:focus-visible { outline: 2px solid #60a5fa; outline-offset: 3px; }
-.transactions { margin-top: 34px; padding: 24px; border: 1px solid #ffffff12; border-radius: 12px; background: #242630; }
+.transactions { margin-top: 34px; padding: 24px; border: 1px solid #ffffff12; border-radius: 12px; background: #343746; }
+.cryptoWallet { margin-top: 18px; padding: 24px; border: 1px solid rgb(147 197 253 / 14%); border-radius: 12px; background: #242630; }.cryptoWallet .sectionHeading { padding-bottom: 14px; }.sectionLabel { color: #93c5fd; font-size: .64rem; font-weight: 800; letter-spacing: .12em; }.cryptoAssetList { display: grid; gap: 8px; }.cryptoAsset { display: grid; grid-template-columns: minmax(180px, 1fr) repeat(2, minmax(110px, auto)); align-items: center; gap: 18px; padding: 13px 0; border-top: 1px solid #ffffff0c; }.cryptoAsset:first-child { border-top: 0; }.cryptoAsset div { display: grid; gap: 4px; }.cryptoAsset div:not(:first-child) { text-align: right; }.cryptoAsset strong { color: #f0f1f5; font-size: .85rem; }.cryptoAsset small { color: #979baa; font-size: .7rem; }
+.cryptoWallet .sectionHeading h2 { display: flex; align-items: center; gap: 10px; }.cryptoSectionIcon { display: grid; width: 36px; height: 36px; flex: 0 0 36px; place-items: center; border: 1px solid rgb(147 197 253 / 25%); border-radius: 10px; background: rgb(59 130 246 / 14%); color: #93c5fd; }.cryptoSectionIcon svg { font-size: 1.25rem; }
+.cryptoAssetList { grid-template-columns: repeat(auto-fit, minmax(220px, 280px)); gap: 12px; justify-content: start; }.cryptoAsset { grid-template-columns: 1fr; gap: 14px; min-height: 180px; padding: 17px; border: 1px solid rgb(255 255 255 / 9%); border-radius: 11px; background: #2b2e3b; }.cryptoAsset:first-child { border-top: 1px solid rgb(255 255 255 / 9%); }.cryptoAsset div:not(:first-child) { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; text-align: left; }.cryptoAsset div:first-child { padding-bottom: 0; }.cryptoAsset div:first-child strong { font-size: .95rem; }.cryptoAsset div:first-child small { color: #93c5fd; font-weight: 750; }.cryptoAsset div:not(:first-child) strong { font-size: .9rem; }.cryptoDivider { width: 100%; height: 1px; margin: 0; border: 0; background: linear-gradient(90deg, transparent, rgb(255 255 255 / 14%) 18%, rgb(255 255 255 / 14%) 82%, transparent); }
+.cryptoAsset { width: 280px; justify-self: start; }.cryptoAssetName { display: flex !important; align-items: center !important; justify-content: flex-start !important; gap: 0; }.cryptoAssetName > span:last-child { display: flex; align-items: baseline; gap: 6px; margin-left: 8px !important; }.cryptoAssetName img { display: block; flex: 0 0 auto; object-fit: contain; }
+.cryptoLogo, .cryptoOtkLogo, .cryptoBerryLogo, .cryptoZeniLogo, .cryptoWoolongLogo, .cryptoDalcLogo, .cryptoJennyLogo, .cryptoJewelLogo, .cryptoDoubleDollarLogo, .cryptoPokedollarLogo { flex: 0 0 auto; object-fit: contain; object-position: center; display: block; }.cryptoOtkLogo { width: 36px; height: 36px; }.cryptoBerryLogo { width: 30px; height: 30px; }.cryptoZeniLogo { width: 26px; height: 26px; }.cryptoWoolongLogo { width: 18px; height: 18px; }.cryptoDalcLogo, .cryptoJennyLogo, .cryptoJewelLogo, .cryptoDoubleDollarLogo, .cryptoPokedollarLogo { width: 20px; height: 20px; }.cryptoOtkLogo, .cryptoBerryLogo { filter: invert(1); }
+.cryptoLogoFrame { display: grid; width: 36px; height: 36px; flex: 0 0 36px; align-items: center; justify-items: center; border: 1px solid rgb(147 197 253 / 30%); border-radius: 50%; background: rgb(59 130 246 / 12%); }
+.cryptoAssetName strong { font-weight: 800; }
 .sectionHeading { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding-bottom: 18px; }
 .sectionHeading h2 { margin: 5px 0 0; font-size: 1.25rem; }
 .count { color: #969baa; font-size: .8rem; }
-.transactionTableWrap { overflow-x: auto; }
+.transactionTableWrap { overflow-x: auto; margin: 0 -24px -24px; padding-inline: 0; }
 .transactionTable { width: 100%; min-width: 510px; border-collapse: collapse; table-layout: fixed; }
 .transactionTable th { padding: 14px 10px 9px; color: #858b9a; font-size: .72rem; font-weight: 700; text-align: left; }
 .transactionTable th:first-child, .transactionTable td:first-child { width: 48%; padding-left: 0; }
 .transactionTable th:nth-child(2), .transactionTable td:nth-child(2) { width: 30%; }
 .transactionTable th:last-child, .transactionTable td:last-child { width: 22%; padding-right: 0; text-align: right; }
-.transactionTable td { padding: 15px 10px; border-top: 1px solid #ffffff0c; }
+.transactionTable th:first-child, .transactionTable td:first-child { padding-left: 24px; }
+.transactionTable th:last-child, .transactionTable td:last-child { padding-right: 24px; }
+.transactionTable td { padding: 15px 10px; border-top: 0; }
+.transactionDivider td { padding: 0; border: 0; }
+.transactionDivider hr { height: 1px; margin: 0 24px; border: 0; background: linear-gradient(90deg, transparent, rgb(255 255 255 / 14%) 18%, rgb(255 255 255 / 14%) 82%, transparent); }
+.transactionRow { cursor: pointer; }
+.transactionRow > td { transition: background-color .2s ease, border-radius .2s ease; }
+.transactionRow:hover > td, .transactionRow:focus-visible > td { background: rgb(147 197 253 / 7%); outline: none; }
+.transactionRow:last-child:hover > td:first-child, .transactionRow:last-child:focus-visible > td:first-child { border-radius: 0 0 0 8px; }
+.transactionRow:last-child:hover > td:last-child, .transactionRow:last-child:focus-visible > td:last-child { border-radius: 0 0 8px 0; }
+.transactionRow:focus-visible { box-shadow: inset 0 0 0 2px rgb(147 197 253 / 55%); }
 .transactionItem { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .transactionDescription { display: grid; min-width: 0; gap: 4px; }
 .transactionDescription strong { overflow: hidden; color: #f0f1f5; font-size: .92rem; text-overflow: ellipsis; white-space: nowrap; }
@@ -30,14 +48,14 @@
 .transactionIcon { display: grid; width: 42px; height: 42px; flex: 0 0 42px; place-items: center; border-radius: 12px; color: #94baff; background: #60a5fa16; font-size: 1.1rem; }
 .transactionTable time { color: #979baa; font-size: .76rem; white-space: nowrap; }
 .amountCell { text-align: right; }
-.transactionAmount { color: #f3a5ad; font-size: .88rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.transactionAmount { color: #93c5fd; font-size: .88rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .transactionCredit { color: #8ce2ce; font-size: .88rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .empty { margin: 22px 0 4px; color: #a5a8b5; }
 .emptyState { display: grid; justify-items: center; gap: 10px; padding: 38px 12px 20px; text-align: center; }
 .emptyState > strong { margin-top: 5px; font-size: calc(1rem - 2px); font-weight: 400; }
 .emptyState p { max-width: 380px; margin: 0 0 7px; color: #a5a8b5; font-size: .88rem; line-height: 1.5; }
 .modalBackdrop { position: fixed; z-index: 3000; inset: 0; display: grid; align-items: center; justify-items: center; padding: 24px; background: rgb(8 9 15 / 78%); backdrop-filter: blur(5px); }
-.infoModal { width: min(100%, 460px); padding: 28px; border: 1px solid rgb(255 255 255 / 12%); border-radius: 16px; background: #292b37; color: #f5f6fa; box-shadow: 0 24px 80px rgb(0 0 0 / 45%); text-align: center; }
+.infoModal { width: min(100%, 560px); padding: 28px; border: 1px solid rgb(255 255 255 / 12%); border-radius: 16px; background: #292b37; color: #f5f6fa; box-shadow: 0 24px 80px rgb(0 0 0 / 45%); text-align: center; }
 .infoModalHeading { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 16px; }
 .infoModalIcon { display: grid; width: 46px; height: 46px; flex: 0 0 46px; place-items: center; border: 1px solid #60a5fa33; border-radius: 13px; background: #3b82f61a; color: #93c5fd; font-size: 1.35rem; }
 .infoModal h2 { margin: 0; font-size: 1.3rem; }
@@ -47,18 +65,27 @@
 .infoModalList li::marker { color: #93c5fd; }
 .infoModalText { padding-left: 0; list-style: none; }
 .infoModal > ul li + li { margin-top: 8px; }
-.comingSoon { display: inline-flex; margin-bottom: 10px; padding: 5px 9px; border: 1px solid #f2c66d40; border-radius: 7px; background: #f2c66d14; color: #f2d58f; font-size: .68rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.comingSoon { display: inline-flex; margin-bottom: 10px; padding: 5px 9px; border: 1px solid #60a5fa40; border-radius: 7px; background: #60a5fa14; color: #bfdbfe; font-size: .68rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
 .modalActions { display: flex; justify-content: center; margin-top: 22px; }
 .modalActions button { min-height: 40px; padding: 0 14px; border: 1px solid rgb(255 255 255 / 13%); border-radius: 8px; background: #363845; color: #f4f4f5; font: inherit; font-size: .82rem; font-weight: 650; cursor: pointer; }
 .modalActions button:hover { background: #414451; }
 .modalActions button:focus-visible { outline: 2px solid #93c5fd; outline-offset: 3px; }
+.transactionDetails { display: grid; grid-template-columns: minmax(120px, auto) minmax(0, 1fr); gap: 10px 14px; padding: 15px; border: 1px solid rgb(255 255 255 / 9%); border-radius: 10px; background: rgb(255 255 255 / 3%); text-align: left; }
+.transactionDetails > span { color: #9fa5b5; font-size: .76rem; }
+.transactionDetails > strong { min-width: 0; color: #f2f3f7; font-size: .8rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.transactionUUID { color: #93c5fd !important; }
+.transactionHash { color: #aeb4c4 !important; font-size: .68rem !important; }
 @media (max-width: 600px) {
   .page { width: min(100% - 24px, 1200px); margin-bottom: 40px; }
   .hero { gap: 12px; padding: 19px 16px; }
   .heroIcon { width: 44px; height: 44px; flex-basis: 44px; }
   .transactions { padding: 18px 15px; }
+  .transactionTableWrap { margin: 0 -15px -18px; padding-inline: 0; }
   .transactionTable { min-width: 510px; }
   .transactionTable th, .transactionTable td { padding-left: 8px; padding-right: 8px; }
+  .transactionTable th:first-child, .transactionTable td:first-child { padding-left: 15px; }
+  .transactionTable th:last-child, .transactionTable td:last-child { padding-right: 15px; }
+  .transactionDivider hr { margin-inline: 15px; }
   .transactionTable time { font-size: .7rem; }
   .transactionIcon { width: 36px; height: 36px; flex-basis: 36px; }
   .transactionAmount { font-size: .78rem; }

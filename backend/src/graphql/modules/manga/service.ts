@@ -1,6 +1,7 @@
 import { ChapterModel } from "../chapter/model";
 import { ChapterReactionModel } from "../chapter/reaction-model";
 import { GroupModel } from "../group/model";
+import { getCountryLanguage, resolveTranslationLanguage } from "../../../config/countries";
 import MediaService from "../media/service";
 import { UserModel } from "../user/model";
 import { graphQLError } from "../../errors";
@@ -130,7 +131,7 @@ class MangaService {
     }
 
     const data = MangaValidation.createManga(rawData);
-    const { malId, translationLanguage, ...catalogData } = data;
+    const { malId, ...catalogData } = data;
     const aliases = [...new Set((data.aliases ?? []).map((value) => value.trim()).filter(Boolean))];
     const normalizedTitle = normalizeMangaTitle(data.title);
     const normalizedAliases = [...new Set(aliases.map(normalizeMangaTitle).filter((value) => value !== normalizedTitle))];
@@ -154,7 +155,7 @@ class MangaService {
     }
 
     const selectedDemographics = [...new Set((catalogData.demographics ?? []).map((value: string) => value.trim()).filter(Boolean))];
-    if (selectedDemographics.length && (!externalData || selectedDemographics.some((value) => !externalData!.demographics.includes(value)))) {
+    if (selectedDemographics.length && externalData?.demographics?.length && selectedDemographics.some((value) => !externalData!.demographics.includes(value))) {
       throw graphQLError("Selecione apenas demografias retornadas pelo MyAnimeList.", "BAD_USER_INPUT");
     }
 
@@ -195,7 +196,7 @@ class MangaService {
       }
       await GroupMangaModel.updateOne(
         { group: groupID, manga: newManga._id },
-        { $setOnInsert: { addedByUserID: userID, translationLanguage: translationLanguage ?? group.country } },
+        { $setOnInsert: { addedByUserID: userID, translationLanguage: getCountryLanguage(group.country) } },
         { upsert: true },
       );
       return newManga;
@@ -207,14 +208,14 @@ class MangaService {
     }
   }
 
-  static async addToGroup(mangaID: string, groupID: string, userID: string, showAdultContent = false, translationLanguage?: string) {
+  static async addToGroup(mangaID: string, groupID: string, userID: string, showAdultContent = false, _translationLanguage?: string) {
     const group = await GroupModel.findOne({ _id: groupID, ownerID: userID, suspended: { $ne: true } });
     if (!group) throw graphQLError("Sem permissão para administrar este grupo.", "FORBIDDEN");
     const manga = await MangaModel.findOne({ _id: mangaID, ...(showAdultContent ? {} : { isAdult: { $ne: true } }) });
     if (!manga) throw graphQLError("Manga não encontrado.", "NOT_FOUND");
     await GroupMangaModel.updateOne(
       { group: groupID, manga: mangaID },
-      { $setOnInsert: { addedByUserID: userID, translationLanguage: translationLanguage?.trim().slice(0, 80) || group.country } },
+      { $setOnInsert: { addedByUserID: userID, translationLanguage: getCountryLanguage(group.country) } },
       { upsert: true },
     );
     return manga;
@@ -472,7 +473,7 @@ class MangaService {
         mangaID,
         group: { ...group, id: groupID },
         groupID,
-        language: relation?.translationLanguage ?? group.country,
+        language: resolveTranslationLanguage(relation?.translationLanguage, group.country),
         latestMainChapter: progress?.latestMainChapter ?? null,
         lastMainChapterPublishedAt: progress?.lastMainChapterPublishedAt?.toISOString?.() ?? progress?.lastMainChapterPublishedAt ?? null,
         translationStatus: resolved.status,
@@ -534,7 +535,7 @@ class MangaService {
         mangaID,
         group: { ...group, id: groupID },
         groupID,
-        language: relation?.translationLanguage ?? group.country,
+        language: resolveTranslationLanguage(relation?.translationLanguage, group.country),
         latestMainChapter: progress?.latestMainChapter ?? null,
         lastMainChapterPublishedAt: progress?.lastMainChapterPublishedAt?.toISOString?.() ?? progress?.lastMainChapterPublishedAt ?? null,
         translationStatus: resolved.status,
