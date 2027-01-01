@@ -408,3 +408,17 @@ Para rollback, use a tag SHA de uma imagem estável por meio de `IMAGE_TAG` no a
 - Confirmar os certificados HTTPS do Caddy.
 - Testar SES, recuperação de senha e 2FA.
 - Testar login, perfil, uploads, scans, comentários e permissões administrativas.
+
+## TG-FileStreamBot em produção
+
+O `TG-FileStreamBot` é publicado separadamente no ECR como:
+
+```text
+343918153186.dkr.ecr.us-east-1.amazonaws.com/kraken-filestream
+```
+
+O domínio público do streaming é `files.krakenmangas.org`. O Caddy encaminha esse domínio para o serviço interno `tg-filestream:8080`.
+
+O backend usa `TG_FILESTREAM_INTERNAL_URL=http://tg-filestream:8080` para upload e exclusão. Os links gerados pelo bot usam `TG_FILESTREAM_PUBLIC_URL=https://files.krakenmangas.org`.
+
+O mesmo `TG_FILESTREAM_UPLOAD_TOKEN` deve ser compartilhado pelo backend e pelo bot. O serviço não publica a porta 8080 diretamente na internet.

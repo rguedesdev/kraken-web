@@ -10,7 +10,7 @@ const transferErrorSchema = z.string().trim().max(1000).nullable().optional();
 function idOf(value: unknown) { return String(value); }
 
 async function retryTelegramCleanup(items: IStorageTransferItem[]) {
-  const baseURL = process.env.TG_FILESTREAM_URL?.replace(/\/$/, "");
+  const baseURL = process.env.TG_FILESTREAM_INTERNAL_URL?.replace(/\/$/, "");
   const token = process.env.TG_FILESTREAM_UPLOAD_TOKEN;
   if (!baseURL || !token) return null;
   const messageIDs = [...new Set(items.map((item) => {

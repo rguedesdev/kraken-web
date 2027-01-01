@@ -5,3 +5,7 @@
 {$API_DOMAIN} {
   reverse_proxy backend:5000
 }
+
+{$FILESTREAM_DOMAIN} {
+  reverse_proxy tg-filestream:8080
+}

@@ -10,8 +10,8 @@ services:
       PORT: 5000
       FRONTEND_PUBLIC_URL: http://localhost
       API_PUBLIC_URL: http://api.localhost
-      STORAGE_DRIVER: local
-      STORAGE_LOCAL_DIR: /app/uploads
+      MEDIA_STORAGE_DRIVER: local
+      LOCAL_MEDIA_STORAGE_DIR: /app/uploads
     ports:
       - "5000:5000"
     volumes:

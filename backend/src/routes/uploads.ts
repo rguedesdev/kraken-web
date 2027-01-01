@@ -12,7 +12,7 @@ import { processImage, sanitizeOriginalName, validateUploadDeclaration } from ".
 
 const TELEGRAM_PAGE_MAX_BYTES = 50_000_000;
 const S3_MEDIA_MAX_UPLOAD_BYTES = MAX_UPLOAD_BYTES;
-const usesS3Storage = () => (process.env.STORAGE_DRIVER ?? "local").toLowerCase() === "s3";
+const usesS3Storage = () => (process.env.MEDIA_STORAGE_DRIVER ?? "local").toLowerCase() === "s3";
 
 const isTooLarge = (error: unknown) =>
   typeof error === "object" && error !== null && "code" in error && error.code === "FST_REQ_FILE_TOO_LARGE";
@@ -23,7 +23,7 @@ export async function registerUploadRoutes(app: FastifyInstance) {
   app.post("/uploads/chapter-pages/telegram", async (request, reply) => {
     const user = await authenticateRequest(request);
     if (!user) return reply.code(401).send({ error: "Usuário não autenticado." });
-    const baseUrl = process.env.TG_FILESTREAM_URL?.replace(/\/$/, "");
+    const baseUrl = process.env.TG_FILESTREAM_INTERNAL_URL?.replace(/\/$/, "");
     const uploadToken = process.env.TG_FILESTREAM_UPLOAD_TOKEN;
     if (!baseUrl || !uploadToken) {
       return reply.code(503).send({ error: "Upload de reserva do Telegram não está configurado." });

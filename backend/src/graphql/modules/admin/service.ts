@@ -30,7 +30,7 @@ async function requireAdmin(userID: string) {
 }
 
 async function removeTelegramPages(urls: string[]) {
-  const baseURL = process.env.TG_FILESTREAM_URL?.replace(/\/$/, "");
+  const baseURL = process.env.TG_FILESTREAM_INTERNAL_URL?.replace(/\/$/, "");
   const token = process.env.TG_FILESTREAM_UPLOAD_TOKEN;
   const messageIDs = [...new Set(urls.map((raw) => {
     try {
