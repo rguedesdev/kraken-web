@@ -89,9 +89,26 @@ jobs:
 
           compose_b64="$(base64 -w 0 docker-compose.production.yml)"
           caddy_b64="$(base64 -w 0 Caddyfile)"
+          deploy_script_b64="$(base64 -w 0 <<'DEPLOY_SCRIPT'
+          #!/usr/bin/env bash
+          set -Eeuo pipefail
+          cd /home/ubuntu/kraken-deploy
+          exec > /home/ubuntu/kraken-deploy/deploy.log 2>&1
+          status=0
+          docker compose --env-file .env.production -f docker-compose.production.yml pull --quiet || status=$?
+          if [ "$status" -eq 0 ]; then
+            docker compose --env-file .env.production -f docker-compose.production.yml up -d --force-recreate --pull always --quiet-pull || status=$?
+          fi
+          docker compose --env-file .env.production -f docker-compose.production.yml ps || true
+          echo "$status" > /home/ubuntu/kraken-deploy/deploy.exit
+          rm -f /home/ubuntu/kraken-deploy/.env.production
+          exit "$status"
+          DEPLOY_SCRIPT
+          )"
           commands_json="$(jq -n \
             --arg compose "$compose_b64" \
             --arg caddy "$caddy_b64" \
+            --arg deploy_script "$deploy_script_b64" \
             '{commands: [
               "set -Eeuo pipefail",
               "mkdir -p /home/ubuntu/kraken-deploy",
@@ -105,10 +122,11 @@ jobs:
               "test -s .env.production",
               "aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin 343918153186.dkr.ecr.us-east-1.amazonaws.com",
               "docker compose --env-file .env.production -f docker-compose.production.yml config --quiet",
-              "docker compose --env-file .env.production -f docker-compose.production.yml pull --quiet",
-              "docker compose --env-file .env.production -f docker-compose.production.yml up -d --force-recreate --pull always --quiet-pull",
-              "docker compose --env-file .env.production -f docker-compose.production.yml ps",
-              "rm -f .env.production"
+              ("echo " + $deploy_script + " | base64 -d > /home/ubuntu/kraken-deploy/deploy.sh"),
+              "chmod 700 /home/ubuntu/kraken-deploy/deploy.sh",
+              "rm -f /home/ubuntu/kraken-deploy/deploy.exit /home/ubuntu/kraken-deploy/deploy.log",
+              "nohup /home/ubuntu/kraken-deploy/deploy.sh </dev/null >/dev/null 2>&1 &",
+              "echo deployment-started"
             ]}')"
 
           echo "Starting deployment command on EC2"
@@ -138,7 +156,7 @@ jobs:
                   --instance-id "$EC2_INSTANCE_ID" \
                   --query StandardOutputContent \
                   --output text
-                echo "Deploy completed"
+                echo "Deployment started on EC2; Docker continues in the background"
                 exit 0
                 ;;
               Failed|Cancelled|TimedOut|Undeliverable|Terminated)
