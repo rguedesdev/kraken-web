@@ -79,3 +79,36 @@ jobs:
             ${{ env.ECR_REGISTRY }}/kraken-frontend:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      - name: Deploy to EC2
+        env:
+          EC2_HOST: ${{ vars.EC2_HOST }}
+          EC2_SSH_PRIVATE_KEY: ${{ secrets.EC2_SSH_PRIVATE_KEY }}
+        run: |
+          test -n "$EC2_HOST"
+          test -n "$EC2_SSH_PRIVATE_KEY"
+          install -m 700 -d "$HOME/.ssh"
+          printf '%s\n' "$EC2_SSH_PRIVATE_KEY" > "$HOME/.ssh/kraken-deploy-key"
+          chmod 600 "$HOME/.ssh/kraken-deploy-key"
+          ssh-keyscan -H "$EC2_HOST" >> "$HOME/.ssh/known_hosts"
+
+          ssh -i "$HOME/.ssh/kraken-deploy-key" ubuntu@"$EC2_HOST" 'mkdir -p /home/ubuntu/kraken-deploy'
+          scp -i "$HOME/.ssh/kraken-deploy-key" \
+            docker-compose.production.yml Caddyfile \
+            ubuntu@"$EC2_HOST":/home/ubuntu/kraken-deploy/
+
+          ssh -i "$HOME/.ssh/kraken-deploy-key" ubuntu@"$EC2_HOST" <<'REMOTE_COMMANDS'
+          set -euo pipefail
+          cd /home/ubuntu/kraken-deploy
+          aws ssm get-parameter \
+            --name /kraken/production/env \
+            --with-decryption \
+            --query 'Parameter.Value' \
+            --output text > .env.production
+          chmod 600 .env.production
+          aws ecr get-login-password --region us-east-1 \
+            | docker login --username AWS --password-stdin 343918153186.dkr.ecr.us-east-1.amazonaws.com
+          docker compose --env-file .env.production pull
+          docker compose --env-file .env.production up -d
+          rm -f .env.production
+          REMOTE_COMMANDS
