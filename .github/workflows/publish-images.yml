@@ -27,7 +27,7 @@ jobs:
         uses: aws-actions/configure-aws-credentials@v4
         with:
           aws-region: ${{ env.AWS_REGION }}
-          role-to-assume: ${{ secrets.AWS_GITHUB_ACTIONS_ROLE_ARN }}
+          role-to-assume: arn:aws:iam::343918153186:role/KrakenGitHubActionsECRRole
 
       - name: Log in to Amazon ECR
         uses: aws-actions/amazon-ecr-login@v2
