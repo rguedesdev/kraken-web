@@ -98,14 +98,16 @@ jobs:
               ("echo " + $compose + " | base64 -d > /home/ubuntu/kraken-deploy/docker-compose.production.yml"),
               ("echo " + $caddy + " | base64 -d > /home/ubuntu/kraken-deploy/Caddyfile"),
               "cd /home/ubuntu/kraken-deploy",
+              "test -s docker-compose.production.yml",
+              "test -s Caddyfile",
               "aws ssm get-parameter --name /kraken/production/env --with-decryption --query Parameter.Value --output text > .env.production",
               "chmod 600 .env.production",
               "test -s .env.production",
               "aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin 343918153186.dkr.ecr.us-east-1.amazonaws.com",
-              "docker compose --env-file .env.production config --quiet",
-              "docker compose --env-file .env.production pull",
-              "docker compose --env-file .env.production up -d",
-              "docker compose --env-file .env.production ps",
+              "docker compose --env-file .env.production -f docker-compose.production.yml config --quiet",
+              "docker compose --env-file .env.production -f docker-compose.production.yml pull",
+              "docker compose --env-file .env.production -f docker-compose.production.yml up -d",
+              "docker compose --env-file .env.production -f docker-compose.production.yml ps",
               "rm -f .env.production"
             ]}')"
 
