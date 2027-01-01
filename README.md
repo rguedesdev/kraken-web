@@ -11,12 +11,14 @@ GitHub Actions
     │ constrói as imagens
     ▼
 Amazon ECR
-    │ a EC2 baixa as imagens
+    │ a EC2 baixa as imagens durante o deploy
     ▼
 EC2 Ubuntu
     ├── Caddy: HTTPS e reverse proxy
     ├── Frontend Next.js
     └── Backend Fastify/GraphQL
+
+GitHub Actions também envia o Compose e o Caddyfile para a EC2 e inicia o deploy.
 
 MongoDB Atlas → KrakenDB e KrakenFinanceDB
 Amazon S3     → imagens de perfil e capas
@@ -115,6 +117,22 @@ As imagens usam criptografia AES-256 e tags mutáveis, pois a tag `latest` é at
 
 Também foi adicionada à `KrakenEC2Role` a política `KrakenECRPullPolicy`, que permite à EC2 baixar as imagens desses dois repositórios.
 
+### 6. Segredos no Parameter Store
+
+Foi criado no AWS Systems Manager Parameter Store o parâmetro:
+
+```text
+/kraken/production/env
+```
+
+O parâmetro usa:
+
+- nível Standard;
+- tipo `SecureString`;
+- chave KMS `alias/aws/ssm`.
+
+Ele armazena as variáveis protegidas do backend. A `KrakenEC2Role` recebeu permissão para ler e descriptografar esse parâmetro.
+
 ## O que foi configurado no GitHub
 
 ### Variável do repositório
@@ -125,19 +143,23 @@ PUBLIC_GRAPHQL_URL=https://api.krakenmangas.org/graphql
 
 Essa variável é pública e é incorporada ao build do frontend.
 
+Também foi criada a variável:
+
+```text
+EC2_HOST=32.196.84.58
+```
+
+Ela identifica o Elastic IP usado pelo deploy automático.
+
 ### Secret do repositório
 
 ```text
-AWS_GITHUB_ACTIONS_ROLE_ARN
+EC2_SSH_PRIVATE_KEY
 ```
 
-Valor:
+Esse secret contém a chave privada usada pelo GitHub Actions para conectar à EC2 e iniciar o deploy. Ela não é exibida nos logs.
 
-```text
-arn:aws:iam::343918153186:role/KrakenGitHubActionsECRRole
-```
-
-O ARN é usado pelo GitHub Actions para assumir a Role via OIDC. Nenhuma access key da AWS é armazenada no GitHub.
+O GitHub Actions assume diretamente a Role `KrakenGitHubActionsECRRole` usando OIDC. Não são usadas access keys da AWS.
 
 ### Workflow
 
@@ -154,7 +176,12 @@ Ele executa na branch `main` e:
 3. constrói a imagem do backend;
 4. constrói a imagem do frontend;
 5. publica ambas no ECR;
-6. cria as tags `latest` e com o SHA do commit.
+6. cria as tags `latest` e com o SHA do commit;
+7. conecta à EC2 por SSH;
+8. envia `docker-compose.production.yml` e `Caddyfile`;
+9. busca o ambiente criptografado no Parameter Store;
+10. executa `docker compose pull` e `docker compose up -d`;
+11. remove o arquivo temporário de ambiente depois da inicialização.
 
 O código-fonte não é enviado para a EC2.
 
@@ -191,24 +218,22 @@ O Compose de produção usa as imagens do ECR:
 
 O Caddy recebe o tráfego nas portas 80 e 443, encaminha o domínio principal ao frontend, encaminha o subdomínio da API ao backend e gerencia os certificados HTTPS.
 
-O arquivo `.env.production` contém segredos e nunca deve ser commitado.
+O arquivo `.env.production` não é armazenado no repositório nem enviado manualmente. O workflow o cria temporariamente na EC2 a partir do Parameter Store e o remove depois que os containers são iniciados.
 
 ## Próximos passos antes da publicação
 
-1. Confirmar que o workflow terminou com sucesso e que as duas imagens aparecem no ECR.
-2. Instalar o AWS CLI na EC2.
-3. Fazer login da EC2 no ECR usando a `KrakenEC2Role`.
-4. Colocar na EC2 apenas `docker-compose.production.yml`, `Caddyfile` e `.env.production`.
-5. Configurar o `.env.production` com a URI do MongoDB Atlas, bucket S3 e domínios reais.
-6. Configurar no provedor do domínio:
+1. Confirmar que o workflow terminou com sucesso e que os containers estão em execução na EC2.
+2. Configurar no provedor do domínio:
 
    ```text
    krakenmangas.org     → Elastic IP da EC2
    api.krakenmangas.org → Elastic IP da EC2
    ```
 
-7. Verificar o SES e testar e-mails de recuperação e 2FA.
-8. Executar o Compose de produção e testar login, perfil, uploads, scans e permissões.
+3. Verificar o SES e testar e-mails de recuperação e 2FA.
+4. Testar login, perfil, uploads, scans e permissões.
+
+O deploy pode ser repetido com um novo `git push` para a branch `main`. O GitHub Actions reconstrói as imagens, publica as novas versões e atualiza a EC2 automaticamente.
 
 Para iniciar a produção depois dessas etapas:
 
@@ -216,3 +241,184 @@ Para iniciar a produção depois dessas etapas:
 docker compose -f docker-compose.production.yml --env-file .env.production pull
 docker compose -f docker-compose.production.yml --env-file .env.production up -d
 ```
++
+## Detalhamento operacional
+
+### Por que cada serviço existe
+
+**GitHub** é a fonte do código e o ponto de disparo do deploy. Um push na branch `main` inicia o workflow.
+
+**GitHub Actions** constrói as imagens no runner do GitHub. A EC2 não precisa compilar Next.js, `argon2` ou dependências nativas.
+
+**Amazon ECR** armazena as imagens privadas `kraken-backend` e `kraken-frontend`. Cada execução publica as tags `latest` e o SHA do commit. Um `Image Index` exibido pelo ECR pode agrupar a imagem real e metadados de proveniência; isso não significa três aplicações diferentes.
+
+**EC2** executa apenas Docker, Caddy, frontend e backend. MongoDB e S3 ficam fora da instância.
+
+**Caddy** é o único container público. Ele recebe as portas 80 e 443 e encaminha:
+
+```text
+https://krakenmangas.org     → frontend:3000
+https://api.krakenmangas.org → backend:5000
+```
+
+**MongoDB Atlas** hospeda `KrakenDB` e `KrakenFinanceDB`. A EC2 não executa MongoDB.
+
+**S3** armazena imagens de perfil e capas. O bucket é privado e o backend acessa os objetos pela IAM Role.
+
+### Matriz de permissões
+
+A `KrakenEC2Role` possui:
+
+- `KrakenMediaAccess`: `s3:PutObject`, `s3:GetObject` e `s3:DeleteObject` no bucket `kraken-media`;
+- `KrakenECRPullPolicy`: autenticação e download das imagens do ECR;
+- `KrakenProductionParameterAccess`: leitura e descriptografia do parâmetro `/kraken/production/env`.
+
+A `KrakenGitHubActionsECRRole` possui `KrakenECRPushPolicy`, limitada aos repositórios `kraken-backend` e `kraken-frontend`.
+
+### OIDC do GitHub
+
+O GitHub não usa access keys permanentes. O runner recebe um token OIDC temporário e assume `KrakenGitHubActionsECRRole`.
+
+O provedor é:
+
+```text
+https://token.actions.githubusercontent.com
+Audience: sts.amazonaws.com
+```
+
+O subject confirmado pelo workflow é:
+
+```text
+repo:rguedesdev@135191180/kraken-web@1169789152:ref:refs/heads/main
+```
+
+### Segredos
+
+O parâmetro do SSM é:
+
+```text
+/kraken/production/env
+```
+
+Ele é um `SecureString` Standard usando `alias/aws/ssm`. O workflow busca o conteúdo temporariamente na EC2, usa-o para iniciar o Compose e remove o arquivo depois.
+
+Não são usadas access keys do S3 ou da AWS no backend.
+
+## Ambientes
+
+### Desenvolvimento fora do Docker
+
+O backend usa `backend/.env`. Para o MongoDB local em Docker:
+
+```env
+MONGODB_URI=mongodb://127.0.0.1:27018/?replicaSet=rs0&directConnection=true
+```
+
+Essa URI serve quando o backend roda diretamente na máquina. Dentro de um container, `127.0.0.1` aponta para o próprio container.
+
+### Compose local
+
+Arquivos:
+
+```text
+docker-compose.local.yml
+Caddyfile.local
+.env.compose.local
+backend/.env
+```
+
+Comando:
+
+```bash
+docker compose -f docker-compose.local.yml \
+  --env-file .env.compose.local up -d --build
+```
+
+### Produção
+
+O frontend recebe `PUBLIC_GRAPHQL_URL` como variável do GitHub durante o build. O backend recebe as variáveis protegidas do Parameter Store durante o deploy.
+
+A EC2 recebe apenas:
+
+```text
+docker-compose.production.yml
+Caddyfile
+imagens do ECR
+```
+
+O código-fonte e o `.env.production` não são armazenados na EC2 como parte do deploy.
+
+## Ciclo completo do deploy
+
+1. Fazer alterações e testar localmente.
+2. Criar commit e enviar para `main`.
+3. O GitHub Actions assume a Role AWS via OIDC.
+4. O backend e o frontend são construídos.
+5. As imagens são publicadas no ECR.
+6. O workflow conecta à EC2 usando `EC2_SSH_PRIVATE_KEY`.
+7. O Compose e o Caddyfile são enviados.
+8. A EC2 lê `/kraken/production/env`.
+9. A EC2 autentica no ECR.
+10. O Compose executa `pull` e `up -d`.
+11. O ambiente temporário é removido.
+
+## Variáveis e credenciais do GitHub
+
+Variável:
+
+```text
+PUBLIC_GRAPHQL_URL=https://api.krakenmangas.org/graphql
+EC2_HOST=32.196.84.58
+```
+
+Secret:
+
+```text
+EC2_SSH_PRIVATE_KEY
+```
+
+O secret contém a chave privada usada pelo runner para conectar à EC2 e não deve aparecer em logs.
+
+## Operação
+
+Ver containers na EC2:
+
+```bash
+docker ps
+docker compose -f ~/kraken-deploy/docker-compose.production.yml ps
+```
+
+Ver espaço:
+
+```bash
+df -h
+docker system df
+```
+
+Não execute `docker system prune` em produção sem revisar os recursos que serão removidos.
+
+Um novo deploy é iniciado por:
+
+```bash
+git push origin main
+```
+
+Para rollback, use a tag SHA de uma imagem estável por meio de `IMAGE_TAG` no ambiente de produção.
+
+## Segurança operacional
+
+- Nunca commitar `.env`, `.env.production` ou chaves privadas.
+- Nunca usar `aws configure` na EC2.
+- Não abrir as portas 3000, 5000 ou 27017.
+- Manter o bucket S3 privado.
+- Autorizar no Atlas somente os IPs necessários.
+- Não imprimir o parâmetro do SSM no terminal.
+- Rotacionar qualquer segredo que tenha sido exposto.
+- Remover a etapa temporária `Inspect OIDC claims` do workflow depois de confirmar o pipeline.
+
+## Pendências
+
+- Apontar `krakenmangas.org` e `api.krakenmangas.org` para o Elastic IP.
+- Confirmar os certificados HTTPS do Caddy.
+- Testar SES, recuperação de senha e 2FA.
+- Testar login, perfil, uploads, scans, comentários e permissões administrativas.

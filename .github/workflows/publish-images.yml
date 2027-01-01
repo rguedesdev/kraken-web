@@ -85,30 +85,53 @@ jobs:
           EC2_HOST: ${{ vars.EC2_HOST }}
           EC2_SSH_PRIVATE_KEY: ${{ secrets.EC2_SSH_PRIVATE_KEY }}
         run: |
+          set -Eeuo pipefail
+          trap 'status=$?; echo "::error::Deploy to EC2 failed at workflow line $LINENO (exit $status)"; exit $status' ERR
+
           test -n "$EC2_HOST"
           test -n "$EC2_SSH_PRIVATE_KEY"
           install -m 700 -d "$HOME/.ssh"
           printf '%s\n' "$EC2_SSH_PRIVATE_KEY" > "$HOME/.ssh/kraken-deploy-key"
           chmod 600 "$HOME/.ssh/kraken-deploy-key"
+
+          echo "Checking SSH host: $EC2_HOST"
           ssh-keyscan -H "$EC2_HOST" >> "$HOME/.ssh/known_hosts"
 
+          echo "Preparing deployment directory on EC2"
           ssh -i "$HOME/.ssh/kraken-deploy-key" ubuntu@"$EC2_HOST" 'mkdir -p /home/ubuntu/kraken-deploy'
+
+          echo "Uploading deployment files"
           scp -i "$HOME/.ssh/kraken-deploy-key" \
             docker-compose.production.yml Caddyfile \
             ubuntu@"$EC2_HOST":/home/ubuntu/kraken-deploy/
 
-          ssh -i "$HOME/.ssh/kraken-deploy-key" ubuntu@"$EC2_HOST" <<'REMOTE_COMMANDS'
-          set -euo pipefail
+          echo "Pulling secrets and deploying containers on EC2"
+          ssh -i "$HOME/.ssh/kraken-deploy-key" ubuntu@"$EC2_HOST" 'bash -s' <<'REMOTE_COMMANDS'
+          set -Eeuo pipefail
+          trap 'status=$?; rm -f /home/ubuntu/kraken-deploy/.env.production; echo "Remote deploy failed (exit $status)" >&2; exit $status' ERR
           cd /home/ubuntu/kraken-deploy
+
+          echo "Reading production environment from SSM"
           aws ssm get-parameter \
             --name /kraken/production/env \
             --with-decryption \
             --query 'Parameter.Value' \
             --output text > .env.production
           chmod 600 .env.production
+
+          test -s .env.production
+          echo "Logging in to ECR"
           aws ecr get-login-password --region us-east-1 \
             | docker login --username AWS --password-stdin 343918153186.dkr.ecr.us-east-1.amazonaws.com
+
+          echo "Validating Compose configuration"
+          docker compose --env-file .env.production config --quiet
+          echo "Pulling production images"
           docker compose --env-file .env.production pull
+          echo "Starting production services"
           docker compose --env-file .env.production up -d
+
+          docker compose --env-file .env.production ps
           rm -f .env.production
+          echo "Deploy completed"
           REMOTE_COMMANDS
