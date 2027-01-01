@@ -419,6 +419,6 @@ O `TG-FileStreamBot` é publicado separadamente no ECR como:
 
 O domínio público do streaming é `files.krakenmangas.org`. O Caddy encaminha esse domínio para o serviço interno `tg-filestream:8080`.
 
-O backend usa `TG_FILESTREAM_INTERNAL_URL=http://tg-filestream:8080` para upload e exclusão. Os links gerados pelo bot usam `TG_FILESTREAM_PUBLIC_URL=https://files.krakenmangas.org`.
+O backend usa `TG_FILESTREAM_INTERNAL_URL=http://tg-filestream:8080` para upload e exclusão. Os links gerados pelo bot usam `TG_FILESTREAM_HOST=https://files.krakenmangas.org`.
 
 O mesmo `TG_FILESTREAM_UPLOAD_TOKEN` deve ser compartilhado pelo backend e pelo bot. O serviço não publica a porta 8080 diretamente na internet.

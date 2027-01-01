@@ -105,8 +105,8 @@ jobs:
               "test -s .env.production",
               "aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin 343918153186.dkr.ecr.us-east-1.amazonaws.com",
               "docker compose --env-file .env.production -f docker-compose.production.yml config --quiet",
-              "docker compose --env-file .env.production -f docker-compose.production.yml pull",
-              "docker compose --env-file .env.production -f docker-compose.production.yml up -d",
+              "docker compose --env-file .env.production -f docker-compose.production.yml pull --quiet",
+              "docker compose --env-file .env.production -f docker-compose.production.yml up -d --force-recreate --pull always --quiet-pull",
               "docker compose --env-file .env.production -f docker-compose.production.yml ps",
               "rm -f .env.production"
             ]}')"
@@ -116,6 +116,7 @@ jobs:
             --instance-ids "$EC2_INSTANCE_ID" \
             --document-name AWS-RunShellScript \
             --comment "Kraken production deploy $GITHUB_SHA" \
+            --timeout-seconds 1800 \
             --parameters "$commands_json" \
             --query Command.CommandId \
             --output text)"
