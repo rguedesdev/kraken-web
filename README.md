@@ -146,18 +146,12 @@ Essa variável é pública e é incorporada ao build do frontend.
 Também foi criada a variável:
 
 ```text
-EC2_HOST=32.196.84.58
+EC2_INSTANCE_ID=i-xxxxxxxxxxxxxxxxx
 ```
 
-Ela identifica o Elastic IP usado pelo deploy automático.
+Ela identifica a instância gerenciada pelo AWS Systems Manager.
 
-### Secret do repositório
-
-```text
-EC2_SSH_PRIVATE_KEY
-```
-
-Esse secret contém a chave privada usada pelo GitHub Actions para conectar à EC2 e iniciar o deploy. Ela não é exibida nos logs.
+Não é necessário armazenar chave SSH privada no GitHub. O acesso administrativo por SSH continua restrito ao seu IP no Security Group, enquanto o deploy automático usa o Systems Manager.
 
 O GitHub Actions assume diretamente a Role `KrakenGitHubActionsECRRole` usando OIDC. Não são usadas access keys da AWS.
 
@@ -177,8 +171,8 @@ Ele executa na branch `main` e:
 4. constrói a imagem do frontend;
 5. publica ambas no ECR;
 6. cria as tags `latest` e com o SHA do commit;
-7. conecta à EC2 por SSH;
-8. envia `docker-compose.production.yml` e `Caddyfile`;
+7. envia um comando à EC2 pelo AWS Systems Manager;
+8. grava `docker-compose.production.yml` e `Caddyfile` na EC2;
 9. busca o ambiente criptografado no Parameter Store;
 10. executa `docker compose pull` e `docker compose up -d`;
 11. remove o arquivo temporário de ambiente depois da inicialização.
@@ -355,8 +349,8 @@ O código-fonte e o `.env.production` não são armazenados na EC2 como parte do
 3. O GitHub Actions assume a Role AWS via OIDC.
 4. O backend e o frontend são construídos.
 5. As imagens são publicadas no ECR.
-6. O workflow conecta à EC2 usando `EC2_SSH_PRIVATE_KEY`.
-7. O Compose e o Caddyfile são enviados.
+6. O workflow envia o deploy à EC2 pelo Systems Manager.
+7. O Compose e o Caddyfile são gravados na EC2 pelo comando remoto.
 8. A EC2 lê `/kraken/production/env`.
 9. A EC2 autentica no ECR.
 10. O Compose executa `pull` e `up -d`.
@@ -368,16 +362,8 @@ Variável:
 
 ```text
 PUBLIC_GRAPHQL_URL=https://api.krakenmangas.org/graphql
-EC2_HOST=32.196.84.58
+EC2_INSTANCE_ID=i-xxxxxxxxxxxxxxxxx
 ```
-
-Secret:
-
-```text
-EC2_SSH_PRIVATE_KEY
-```
-
-O secret contém a chave privada usada pelo runner para conectar à EC2 e não deve aparecer em logs.
 
 ## Operação
 
