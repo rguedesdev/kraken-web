@@ -23,7 +23,7 @@ services:
       - kraken
 
   tg-filestream:
-    image: 343918153186.dkr.ecr.us-east-1.amazonaws.com/kraken-filestream:${IMAGE_TAG:-latest}
+    image: 343918153186.dkr.ecr.us-east-1.amazonaws.com/kraken-filestream:${TG_FILESTREAM_IMAGE_TAG:-f5726e851c65755b5bd87e628297ff67d1612ba6}
     restart: unless-stopped
     env_file:
       - .env.production
