@@ -61,6 +61,11 @@ body {
   filter: brightness(.92);
 }
 
+/* Keep raw browser alt text from appearing while remote images are pending. */
+img[data-media-image="true"][data-loaded="false"] {
+  color: transparent;
+}
+
 @media (prefers-reduced-motion: reduce) {
   :where(button) {
     transition-duration: 0s !important;

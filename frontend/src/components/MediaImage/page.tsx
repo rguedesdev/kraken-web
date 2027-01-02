@@ -1,7 +1,7 @@
 "use client";
 
 import type { ImgHTMLAttributes } from "react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 type MediaImageProps = Omit<ImgHTMLAttributes<HTMLImageElement>, "src"> & {
   source?: string | null;
@@ -37,14 +37,22 @@ function MediaImage({ source, backupSource, fallback, alt, onError, onLoad, load
   const [candidateIndex, setCandidateIndex] = useState(0);
   const [loaded, setLoaded] = useState(false);
 
+  useEffect(() => {
+    setCandidateIndex(0);
+    setLoaded(false);
+  }, [source, backupSource, fallback]);
+
+  const currentSource = candidates[Math.min(candidateIndex, Math.max(candidates.length - 1, 0))] ?? fallback ?? "";
+
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
       {...props}
-      src={candidates[Math.min(candidateIndex, candidates.length - 1)]}
+      src={currentSource}
       alt={alt ?? ""}
       loading={loading}
       decoding="async"
+      data-media-image="true"
       data-loaded={loaded ? "true" : "false"}
       onLoad={(event) => {
         setLoaded(true);
