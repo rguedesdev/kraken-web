@@ -28,7 +28,7 @@ function SignInComponent({ pageTitle }: { pageTitle: string }) {
     resolver: zodResolver(signInSchema),
     mode: "onTouched",
   });
-  const twoFactorForm = useForm<TwoFactorValues>({ resolver: zodResolver(twoFactorSignInSchema), defaultValues: { code: "", recoveryCode: "" }, mode: "onTouched" });
+  const twoFactorForm = useForm<TwoFactorValues>({ resolver: zodResolver(twoFactorSignInSchema), defaultValues: { code: "" }, mode: "onTouched" });
 
   async function handleSignIn({ login, password }: SignInValues) {
     if (submitting) return;
@@ -62,7 +62,7 @@ function SignInComponent({ pageTitle }: { pageTitle: string }) {
     try {
       const requestedNext = new URLSearchParams(window.location.search).get("next");
       const next = requestedNext?.startsWith("/") && !requestedNext.startsWith("//") ? requestedNext : "/releases";
-      await completeTwoFactorSignIn(twoFactor.challengeID, values.code, values.recoveryCode, next);
+      await completeTwoFactorSignIn(twoFactor.challengeID, values.code, undefined, next);
     } catch (error) {
       showError(error, "Não foi possível validar o segundo fator.");
       setSubmitting(false);
@@ -87,8 +87,10 @@ function SignInComponent({ pageTitle }: { pageTitle: string }) {
         {twoFactor ? <form autoComplete="off" onSubmit={twoFactorForm.handleSubmit(handleTwoFactor)} noValidate>
           <p className={styles.twoFactorMessage}>Digite o código enviado por e-mail ou gerado pelo aplicativo autenticador.</p>
           <InputComponent inputLabel="Código de segurança" inputType="text" inputName="twoFactorCode" inputID="twoFactorCode" autoComplete="off" inputPlaceholder="000000" inputProps={twoFactorForm.register("code")} error={twoFactorForm.formState.errors.code?.message} />
-          <InputComponent inputLabel="Código de recuperação (opcional)" inputType="text" inputName="recoveryCode" inputID="recoveryCode" autoComplete="off" inputPlaceholder="xxxxxx-xxxxxx" inputProps={twoFactorForm.register("recoveryCode")} error={twoFactorForm.formState.errors.recoveryCode?.message} />
-          <button className={styles.signInBtn} disabled={submitting}>{submitting ? "Validando…" : "Validar código"}</button>
+          <button className={styles.signInBtn} disabled={submitting}>
+            {submitting && <span className={styles.spinner} aria-hidden="true" />}
+            {submitting ? "Validando…" : "Validar código"}
+          </button>
         </form> : <form
           autoComplete="off"
           onSubmit={handleSubmit(handleSignIn)}

@@ -117,7 +117,9 @@ function useAuth() {
 
   function authenticate(payload: AuthPayload, redirectTo: string) {
     saveAuthToken();
-    setAuthToken(null);
+    // Keep the token only in memory for the current session. The HttpOnly
+    // cookie remains the persistent source after a page reload.
+    setAuthToken(payload.token ?? null);
     setAuthenticatedUser(payload.user);
     setAuthLoading(false);
     // Re-read the session after the cookie is established so fields resolved

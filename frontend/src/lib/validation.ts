@@ -43,7 +43,9 @@ export const changePasswordSchema = z.object({
 
 export const passwordResetRequestSchema = z.object({ login: signInSchema.shape.login }).strict();
 export const resetPasswordSchema = z.object({ token: z.string().min(1, "Link de recuperação inválido."), newPassword: signUpSchema.shape.password, confirmPassword: z.string().min(1, "Confirme a nova senha."), twoFactorCode: z.string().trim().regex(/^\d{6}$/, "Informe um código de 6 dígitos.").optional().or(z.literal("")) }).strict().refine((data) => data.newPassword === data.confirmPassword, { message: "As senhas não coincidem.", path: ["confirmPassword"] });
-export const twoFactorSignInSchema = z.object({ code: z.string().trim().regex(/^\d{6}$/, "Informe um código de 6 dígitos.").optional().or(z.literal("")), recoveryCode: z.string().trim().optional() }).strict().refine((data) => Boolean(data.code || data.recoveryCode), { message: "Informe o código de segurança.", path: ["code"] });
+export const twoFactorSignInSchema = z.object({
+  code: z.string().trim().regex(/^\d{6}$/, "Informe um código de 6 dígitos."),
+}).strict();
 
 export { securityCodeSchema };
 

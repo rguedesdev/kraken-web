@@ -268,9 +268,10 @@ function MangaCard({ pageTitle, mangas, groups = [], translations = [], filterab
               <div className={styles.filterOptions}>
                 {genres.map((genre) => {
                   const checked = selectedGenres.includes(genre);
+                  const isErotica = genre.trim().toLocaleLowerCase("pt-BR") === "erotica";
                   return (
                     <label className={`${styles.filterTag} ${checked ? styles.filterTagSelected : ""}`} key={genre}>
-                      <input type="checkbox" checked={checked} onChange={() => toggleSelection(genre, selectedGenres, setSelectedGenres)} />
+                      <input className={isErotica ? styles.eroticaCheckbox : undefined} type="checkbox" checked={checked} onChange={() => toggleSelection(genre, selectedGenres, setSelectedGenres)} />
                       <span>{genre}</span>
                     </label>
                   );
