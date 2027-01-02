@@ -395,6 +395,16 @@
   object-fit: contain;
 }
 
+.swapPage {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.swapPage.activePage {
+  visibility: visible;
+  pointer-events: auto;
+}
+
 
 .turnPage {
   position: absolute;

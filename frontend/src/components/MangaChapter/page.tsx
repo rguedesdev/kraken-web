@@ -409,13 +409,17 @@ function MangaChapter({
       image.src = source;
       try {
         await image.decode();
-        if (pageRequestID.current === requestID) setCurrentPage(page);
+        if (pageRequestID.current === requestID) {
+          setCurrentPage(page);
+        }
         return;
       } catch {
         // Try the next configured gateway or the fallback image.
       }
     }
-    if (pageRequestID.current === requestID) setCurrentPage(page);
+    if (pageRequestID.current === requestID) {
+      setCurrentPage(page);
+    }
   }, [chapter.telegramPages, currentPage, pages]);
 
   const nextPage = useCallback(() => {
@@ -568,20 +572,23 @@ function MangaChapter({
             className={`${styles.pageStage} ${isWide ? styles.wideStage : ""}`}
             style={{ aspectRatio: `${pageAspectRatio}`, ...(isFullscreen ? {} : pageFrame) }}
           >
-            <MediaImage
-              className={styles.mangaPage}
+            {pages.map((page, index) => <MediaImage
+              key={`${page}-${index}`}
+              className={`${styles.mangaPage} ${styles.swapPage} ${index === currentPage ? styles.activePage : ""}`}
               fallback="/placeholders/ipfs-unavailable.svg"
               onLoad={(event) => {
-                if (!event.currentTarget.currentSrc.includes("ipfs-unavailable.svg")) reportPagesToReaderNode([currentPage]);
+                if (!event.currentTarget.currentSrc.includes("ipfs-unavailable.svg")) reportPagesToReaderNode([index]);
+                if (index !== currentPage) return;
                 const ratio = event.currentTarget.naturalWidth / event.currentTarget.naturalHeight;
                 setPageAspectRatio(ratio);
                 setIsWide(ratio > 0.8);
               }}
-              source={pages[currentPage]}
-              backupSource={chapter.telegramPages?.[currentPage]}
+              source={page}
+              backupSource={chapter.telegramPages?.[index]}
               loading="eager"
-              alt={`Página ${currentPage + 1} do capítulo ${chapter.chapterNumber}`}
-            />
+              alt={index === currentPage ? `Página ${index + 1} do capítulo ${chapter.chapterNumber}` : ""}
+              aria-hidden={index !== currentPage}
+            />)}
           </div>
         ) : (
           <div className={styles.pageStack}>
