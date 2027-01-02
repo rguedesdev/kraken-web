@@ -47,7 +47,7 @@ const groupResolvers = {
   },
   Group: {
     id: (group: any) => String(group.id ?? group._id),
-    mangas: async (group: any,_:unknown,context:any) => GroupService.getMangas(group.id ?? group._id,(await getViewerAccess(context)).showAdultContent),
+    mangas: (group: any) => GroupService.getMangas(group.id ?? group._id),
     translations: (group: any) => MangaService.getTranslationsForGroup(group.id ?? group._id),
     stats: (group: any, _: unknown, __: unknown, info: any) => {
       const requestedFields = [...selectedFieldNames(info)];
