@@ -85,7 +85,6 @@ function SignInComponent({ pageTitle }: { pageTitle: string }) {
         </h1>
 
         {twoFactor ? <form autoComplete="off" onSubmit={twoFactorForm.handleSubmit(handleTwoFactor)} noValidate>
-          <p className={styles.twoFactorMessage}>Digite o código enviado por e-mail ou gerado pelo aplicativo autenticador.</p>
           <InputComponent inputLabel="Código de segurança" inputType="text" inputName="twoFactorCode" inputID="twoFactorCode" autoComplete="off" inputPlaceholder="000000" inputProps={twoFactorForm.register("code")} error={twoFactorForm.formState.errors.code?.message} />
           <button className={styles.signInBtn} disabled={submitting}>
             {submitting && <span className={styles.spinner} aria-hidden="true" />}

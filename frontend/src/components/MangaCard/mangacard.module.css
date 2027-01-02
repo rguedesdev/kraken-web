@@ -180,6 +180,26 @@
   accent-color: #ef1111 !important;
 }
 
+.eroticaTag,
+.eroticaTag:hover,
+.eroticaTag:has(input:focus-visible) {
+  border-color: #ef1111;
+  background: #8f0808;
+  color: #fff;
+}
+
+.eroticaTag .eroticaCheckbox {
+  accent-color: #ff1a1a !important;
+}
+
+.eroticaTag.filterTagSelected,
+.eroticaTag.filterTagSelected:hover {
+  border-color: #ff3030;
+  background: #c20f0f;
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 18%);
+}
+
 .filterTag:has(input:focus-visible) {
   outline: 2px solid #60a5fa;
   outline-offset: 2px;
