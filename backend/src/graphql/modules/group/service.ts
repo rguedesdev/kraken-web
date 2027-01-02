@@ -68,9 +68,10 @@ class GroupService {
   static async createGroup(data: any) {
     const { ownerID, ...groupInput } = data;
     const owner = await UserModel.findById(ownerID).select("accountType").lean();
-    if (groupInput.isThirdParty !== undefined && owner?.accountType !== "HADES") {
-      throw graphQLError("Somente HADES pode definir se o grupo é de terceiro.", "FORBIDDEN");
-    }
+    const isHades = owner?.accountType === "HADES";
+    // Any authenticated user may create a scan. Only HADES may choose the
+    // third-party/reclaimable mode; members get a normal private-owned scan.
+    if (!isHades) delete groupInput.isThirdParty;
     // 1. valida entrada
     data = GroupValidation.createGroup(groupInput);
 
@@ -79,7 +80,7 @@ class GroupService {
 
     // 3. Criar Grupo
     if(data.groupImageID)await MediaService.requireAttachable(data.groupImageID,ownerID,"GROUP_IMAGE");
-    const { countryCode, isThirdParty = true, ...groupData } = data;
+    const { countryCode, isThirdParty = isHades, ...groupData } = data;
     const newGroup = await GroupModel.create({ ...groupData, ownerID, country: countryCode, isThirdParty, groupImage: "" });
     if(data.groupImageID)await MediaService.attach(data.groupImageID,ownerID,"GROUP_IMAGE","GROUP",newGroup._id);
 

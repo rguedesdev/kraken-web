@@ -27,6 +27,10 @@ services:
     restart: unless-stopped
     env_file:
       - .env.production
+    environment:
+      # The shared production env uses PORT=5000 for the backend.
+      # TG-FileStream must listen on its internal service port instead.
+      PORT: "8080"
     expose:
       - "8080"
     volumes:
