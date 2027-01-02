@@ -159,7 +159,6 @@ class GroupService {
   static async getStats(
     groupId: string,
     requestedFields: readonly string[] = ["followers", "mangas", "chapters", "views", "likes"],
-    showAdultContent = false,
   ) {
     const groupObjectID = new Types.ObjectId(groupId);
     const wants = new Set(requestedFields);
@@ -200,11 +199,7 @@ class GroupService {
       stats.likes = likeRows[0]?.likes ?? 0;
     }
     if (wants.has("mangas")) {
-      const mangaIDs = [...new Set([...chapterMangaIDs, ...relatedMangaIDs].map(String))];
-      const visibleMangaIDs = showAdultContent || mangaIDs.length === 0
-        ? mangaIDs
-        : (await MangaModel.find({ _id: { $in: mangaIDs }, isAdult: { $ne: true } }).select("_id").lean()).map((manga) => String(manga._id));
-      stats.mangas = visibleMangaIDs.length;
+      stats.mangas = new Set([...chapterMangaIDs, ...relatedMangaIDs].map(String)).size;
     }
     return stats;
   }

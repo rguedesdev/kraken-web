@@ -49,12 +49,11 @@ const groupResolvers = {
     id: (group: any) => String(group.id ?? group._id),
     mangas: async (group: any,_:unknown,context:any) => GroupService.getMangas(group.id ?? group._id,(await getViewerAccess(context)).showAdultContent),
     translations: (group: any) => MangaService.getTranslationsForGroup(group.id ?? group._id),
-    stats: async (group: any, _: unknown, context: any, info: any) => {
+    stats: (group: any, _: unknown, __: unknown, info: any) => {
       const requestedFields = [...selectedFieldNames(info)];
       return GroupService.getStats(
         group.id ?? group._id,
         requestedFields.length ? requestedFields : undefined,
-        (await getViewerAccess(context)).showAdultContent,
       );
     },
     followedByMe: async (group: any, _: unknown, context: any) =>
