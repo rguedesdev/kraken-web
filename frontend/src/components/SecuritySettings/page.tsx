@@ -9,6 +9,7 @@ import { PiPasswordBold } from "react-icons/pi";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useUser } from "@/context/UserContext";
+import { useToast } from "@/context/ToastContext";
 import { graphqlRequest } from "@/lib/graphql";
 import { changePasswordSchema, disableTwoFactorSchema, securityCodeSchema } from "@/lib/validation";
 import type { z } from "zod";
@@ -25,6 +26,7 @@ function FormError({ message }: { message?: string }) {
 
 function SecuritySettings() {
   const { authenticatedUser, updateAuthenticatedUser } = useUser();
+  const { showToast } = useToast();
   const [method, setMethod] = useState<"APP" | "EMAIL">("APP");
   const [setup, setSetup] = useState<Setup | null>(null);
   const [qrCode, setQrCode] = useState("");
@@ -51,7 +53,7 @@ function SecuritySettings() {
 
   async function confirmSetup(values: SecurityCodeValues) {
     setBusy(true); setMessage("");
-    try { const result = await graphqlRequest<{ confirmTwoFactorSetup: typeof authenticatedUser }>(`mutation($code:String!){confirmTwoFactorSetup(code:$code){id name username email accountType subscription{plan status autoRenew} preferences{showAdultContent} twoFactor{enabled method}}}`, values); if (result.confirmTwoFactorSetup) updateAuthenticatedUser(result.confirmTwoFactorSetup); setRecoveryCodes(setup?.recoveryCodes ?? []); setSetup(null); setupForm.reset(); setMessage("2FA ativado com sucesso."); }
+    try { const result = await graphqlRequest<{ confirmTwoFactorSetup: typeof authenticatedUser }>(`mutation($code:String!){confirmTwoFactorSetup(code:$code){id name username email accountType subscription{plan status autoRenew} preferences{showAdultContent} twoFactor{enabled method}}}`, values); if (result.confirmTwoFactorSetup) updateAuthenticatedUser(result.confirmTwoFactorSetup); setRecoveryCodes(setup?.recoveryCodes ?? []); setSetup(null); setupForm.reset(); showToast("2FA ativado com sucesso.", "success"); }
     catch (error) { setupForm.setError("code", { type: "server", message: error instanceof Error ? error.message : "Código inválido." }); } finally { setBusy(false); }
   }
 

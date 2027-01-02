@@ -120,6 +120,14 @@ function useAuth() {
     setAuthToken(null);
     setAuthenticatedUser(payload.user);
     setAuthLoading(false);
+    // Re-read the session after the cookie is established so fields resolved
+    // by the backend (especially the profile picture) are immediately synced
+    // in the Navbar and other shared components.
+    void graphqlRequest<{ me: AuthenticatedUser }>(
+      `query RefreshAuthenticatedUser { me { ${AUTH_USER_FIELDS} } }`,
+      {},
+      null,
+    ).then(({ me }) => setAuthenticatedUser(me)).catch(() => undefined);
     router.replace(redirectTo);
   }
   const updateAuthenticatedUser = useCallback(
