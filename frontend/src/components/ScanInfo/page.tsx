@@ -161,7 +161,7 @@ function ScanInfo({ scan }: { scan: Group }) {
   });
   const links = Object.entries(scan.socialMedias ?? {}).filter(isSafeLink);
   const displayMembers = [
-    ...(scan.owner
+    ...(scan.isThirdParty === false && scan.owner
       ? [
           {
             id: `owner:${scan.owner.userID}`,

@@ -64,6 +64,7 @@ const groupResolvers = {
       (await GroupClaimService.canClaim(group, (await getViewerAccess(context)).userID)).claimPendingByMe,
     supportButtonVisible: (group: any) => GroupClaimService.canReceiveSupport(group),
     owner: async (group: any) => {
+      if (group.isThirdParty !== false) return null;
       const owner = await UserModel.findById(group.ownerID).select("name username profilePicture profilePictureID").lean();
       return owner ? {
         ...owner,
