@@ -14,6 +14,7 @@ import { jikanService } from "../../../services/jikan";
 import { JIKAN_RETRY_AFTER_HOURS, JIKAN_SYNC_AFTER_DAYS } from "../../../config/translation";
 import { resolveTranslationStatus, TRANSLATION_STATUSES, type TranslationStatus } from "./translation-status";
 import { parseObjectID } from "../../validation";
+import { adultContentFilter } from "./adult-content";
 
 class MangaService {
   static serialize(manga: any) {
@@ -21,13 +22,13 @@ class MangaService {
   }
 
   static async getMangas(showAdultContent = false) {
-    const mangas = await MangaModel.find(showAdultContent ? {} : { isAdult: { $ne: true } }).sort({ title: 1 }).lean();
+    const mangas = await MangaModel.find(adultContentFilter(showAdultContent)).sort({ title: 1 }).lean();
     return mangas.map(MangaService.serialize);
   }
 
   static async getMangaCatalogPage(args: any, showAdultContent = false) {
     const limit = Math.min(Math.max(Number(args.limit) || 40, 1), 100);
-    const filter: Record<string, any> = showAdultContent ? {} : { isAdult: { $ne: true } };
+    const filter: Record<string, any> = { ...adultContentFilter(showAdultContent) };
     const conditions: Record<string, unknown>[] = [];
 
     const search = normalizeMangaTitle(String(args.search ?? ""));
@@ -59,7 +60,7 @@ class MangaService {
   }
 
   static async getCatalogFacets(showAdultContent = false) {
-    const filter = showAdultContent ? {} : { isAdult: { $ne: true } };
+    const filter = adultContentFilter(showAdultContent);
     const [genders, demographics] = await Promise.all([
       MangaModel.distinct("genders", filter),
       MangaModel.distinct("demographics", filter),
@@ -71,7 +72,7 @@ class MangaService {
   }
 
   static async getManga(id: string, showAdultContent = false) {
-    const manga = await MangaModel.findOne({ _id: id, ...(showAdultContent ? {} : { isAdult: { $ne: true } }) }).lean();
+    const manga = await MangaModel.findOne({ _id: id, ...adultContentFilter(showAdultContent) }).lean();
     return manga ? MangaService.serialize(manga) : null;
   }
 
@@ -111,7 +112,7 @@ class MangaService {
 
     const escaped = normalized.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const rows = await MangaModel.find({
-      ...(showAdultContent ? {} : { isAdult: { $ne: true } }),
+      ...adultContentFilter(showAdultContent),
       $or: [
         { normalizedTitle: { $regex: escaped } },
         { normalizedAliases: { $regex: escaped } },
@@ -211,7 +212,7 @@ class MangaService {
   static async addToGroup(mangaID: string, groupID: string, userID: string, showAdultContent = false, _translationLanguage?: string) {
     const group = await GroupModel.findOne({ _id: groupID, ownerID: userID, suspended: { $ne: true } });
     if (!group) throw graphQLError("Sem permissão para administrar este grupo.", "FORBIDDEN");
-    const manga = await MangaModel.findOne({ _id: mangaID, ...(showAdultContent ? {} : { isAdult: { $ne: true } }) });
+    const manga = await MangaModel.findOne({ _id: mangaID, ...adultContentFilter(showAdultContent) });
     if (!manga) throw graphQLError("Manga não encontrado.", "NOT_FOUND");
     await GroupMangaModel.updateOne(
       { group: groupID, manga: mangaID },

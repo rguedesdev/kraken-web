@@ -13,6 +13,7 @@ import { ChapterReactionModel } from "../chapter/reaction-model";
 import { GroupFollowModel } from "./group-follow-model";
 import { parseObjectID } from "../../validation";
 import { UserModel } from "../user/model";
+import { adultContentFilter } from "../manga/adult-content";
 
 function groupSlug(name: string) {
   return name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
@@ -125,7 +126,7 @@ class GroupService {
   static async getMangas(groupId: string, showAdultContent = false) {
     const [chapterIDs,relations]=await Promise.all([ChapterModel.distinct("manga",{group:groupId}),GroupMangaModel.find({group:groupId}).select("manga").lean()]);
     const mangaIDs=[...new Set([...chapterIDs.map(String),...relations.map(r=>String(r.manga))])];
-    const mangas = await MangaModel.find({ _id: { $in: mangaIDs }, ...(showAdultContent ? {} : { isAdult: { $ne: true } }) })
+    const mangas = await MangaModel.find({ _id: { $in: mangaIDs }, ...adultContentFilter(showAdultContent) })
       .sort({ title: 1 })
       .lean();
     return mangas.map((manga) => ({ ...manga, id: manga._id.toString(), isAdult: manga.isAdult === true }));

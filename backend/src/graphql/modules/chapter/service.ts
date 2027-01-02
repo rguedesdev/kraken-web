@@ -1,5 +1,6 @@
 import { ChapterModel } from "./model";
 import { MangaModel } from "../manga/model"; // Ajuste o caminho do model de manga
+import { adultContentFilter, adultContentMatch } from "../manga/adult-content";
 import { UserModel } from "../user/model";
 import { ChapterValidation } from "./validation";
 import { graphQLError } from "../../errors";
@@ -84,7 +85,7 @@ class ChapterService {
   static async getFirstChaptersByManga(mangaIDs: string[], showAdultContent = false) {
     const ids = [...new Set(mangaIDs.filter((id) => Types.ObjectId.isValid(id)))].map((id) => new Types.ObjectId(id));
     if (!ids.length) return [];
-    const adultMangaIDs = showAdultContent ? [] : await MangaModel.distinct("_id", { _id: { $in: ids }, isAdult: true });
+    const adultMangaIDs = showAdultContent ? [] : await MangaModel.distinct("_id", { _id: { $in: ids }, ...adultContentMatch() });
     const excludedIDs = new Set(adultMangaIDs.map(String));
     const visibleIDs = ids.filter((id) => !excludedIDs.has(String(id)));
     if (!visibleIDs.length) return [];
@@ -111,7 +112,7 @@ class ChapterService {
     const mangaIDs = reads.map((row: any) => row._id);
     const mangas = await MangaModel.find({
       _id: { $in: mangaIDs },
-      ...(showAdultContent ? {} : { isAdult: { $ne: true } }),
+      ...adultContentFilter(showAdultContent),
     }).select("title mangaCover mangaCoverID").lean();
     const byID = new Map(mangas.map((manga: any) => [String(manga._id), manga]));
     return reads.flatMap((row: any) => {
@@ -147,7 +148,7 @@ class ChapterService {
     if (!reads.length) return [];
     const mangas = await MangaModel.find({
       _id: { $in: reads.map((row: any) => row._id) },
-      ...(showAdultContent ? {} : { isAdult: { $ne: true } }),
+      ...adultContentFilter(showAdultContent),
     }).select("title mangaCover mangaCoverID").lean();
     const byID = new Map(mangas.map((manga: any) => [String(manga._id), manga]));
     return reads.flatMap((row: any) => {
@@ -272,7 +273,7 @@ class ChapterService {
   ) {
     const { includePages = false, includeMangaInfo = true, includeGroupInfo = true } = options;
     const safeLimit = Math.min(Math.max(limit, 1), 100);
-    const adultMangaIDs = showAdultContent ? [] : await MangaModel.distinct("_id", { isAdult: true });
+    const adultMangaIDs = showAdultContent ? [] : await MangaModel.distinct("_id", adultContentMatch());
     const filter: Record<string, unknown> = showAdultContent ? {} : { manga: { $nin: adultMangaIDs } };
     if (before) {
       const beforeDate = new Date(before.createdAt);

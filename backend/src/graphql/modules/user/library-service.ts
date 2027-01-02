@@ -3,6 +3,7 @@ import { Types } from "mongoose";
 import { graphQLError } from "../../errors";
 import { MangaModel } from "../manga/model";
 import { MangaLibraryEntryModel } from "./library-model";
+import { adultContentFilter } from "../manga/adult-content";
 
 class MangaLibraryService {
   static async list(userID: string, showAdultContent = false) {
@@ -11,7 +12,7 @@ class MangaLibraryService {
     if (!mangaIDs.length) return [];
     const mangas = await MangaModel.find({
       _id: { $in: mangaIDs },
-      ...(showAdultContent ? {} : { isAdult: { $ne: true } }),
+      ...adultContentFilter(showAdultContent),
     }).lean();
     const byID = new Map(mangas.map((manga) => [String(manga._id), manga]));
     return mangaIDs.map((id) => byID.get(String(id))).filter(Boolean);
