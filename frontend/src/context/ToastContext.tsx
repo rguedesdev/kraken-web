@@ -17,7 +17,9 @@ function readableError(error: unknown, fallback: string) {
     const parsed = JSON.parse(message);
     message = parsed?.response?.errors?.[0]?.message ?? parsed?.errors?.[0]?.message ?? parsed?.message ?? message;
   } catch { /* The error is already plain text. */ }
-  return message.trim() || fallback;
+  const trimmed = message.trim();
+  const technical = /(?:s3|bucket|storage|aws|graphql|failed to fetch|networkerror|load failed|http\s*\d|status code|econn|etimedout|eai_again|typeerror|syntaxerror|json|permission denied|https?:\/\/|\/graphql|\bat\s+\w+\.)/i.test(trimmed);
+  return trimmed && !technical ? trimmed : fallback;
 }
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {

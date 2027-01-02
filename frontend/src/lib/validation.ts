@@ -138,6 +138,6 @@ export const groupClaimSchema = z.object({
 
 export function firstValidationMessage(error: unknown, fallback = "Confira os dados informados e tente novamente.") {
   if (error instanceof z.ZodError) return error.issues[0]?.message ?? fallback;
-  if (error instanceof Error) return error.message;
+  if (error instanceof Error && !/(?:s3|bucket|storage|aws|graphql|failed to fetch|networkerror|load failed|http\s*\d|status code|permission denied|https?:\/\/)/i.test(error.message)) return error.message;
   return fallback;
 }

@@ -15,7 +15,7 @@ interface GraphQLErrorResponse {
 }
 
 function userFacingGraphQLError(message: string) {
-  const technicalError = /Only servers in a sharded cluster|active transaction number|Transaction numbers are only allowed|MongoServerError|MongoNetworkError|WriteConflict|NoSuchTransaction/i.test(message);
+  const technicalError = /Only servers in a sharded cluster|active transaction number|Transaction numbers are only allowed|MongoServerError|MongoNetworkError|WriteConflict|NoSuchTransaction|Failed to fetch|NetworkError|Load failed|ECONN|ETIMEDOUT|EAI_AGAIN|TypeError|SyntaxError|JSON|GraphQL|HTTP\s*\d|status code|permission denied|Cannot\s|undefined|null|\/graphql|https?:\/\//i.test(message);
   if (!technicalError) return message;
   console.error("Erro técnico retornado pelo GraphQL:", message);
   return "Não foi possível concluir a operação agora. Tente novamente.";
