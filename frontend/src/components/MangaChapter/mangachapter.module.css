@@ -385,29 +385,6 @@
   max-width: min(100%, 1300px);
 }
 
-.scrollPage::before {
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  background: linear-gradient(100deg, #20232d 20%, #2b2f3b 38%, #20232d 56%);
-  background-size: 220% 100%;
-  content: "";
-  animation: pageSkeleton 1.35s ease-in-out infinite;
-  pointer-events: none;
-}
-
-.scrollPage:has(img[data-loaded="true"])::before {
-  display: none;
-}
-
-@keyframes pageSkeleton {
-  to { background-position-x: -220%; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .scrollPage::before { animation: none; }
-}
-
 .mangaPage {
   position: absolute;
   inset: 0;
