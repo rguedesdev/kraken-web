@@ -36,7 +36,6 @@ function MediaImage({ source, backupSource, fallback, alt, onError, onLoad, load
   const candidates = useMemo(() => buildMediaCandidates(source, fallback, backupSource), [source, fallback, backupSource]);
   const [candidateIndex, setCandidateIndex] = useState(0);
   const [loaded, setLoaded] = useState(false);
-  const [displayedSource, setDisplayedSource] = useState<string | null>(null);
 
   useEffect(() => {
     setCandidateIndex(0);
@@ -44,20 +43,11 @@ function MediaImage({ source, backupSource, fallback, alt, onError, onLoad, load
   }, [source, backupSource, fallback]);
 
   const currentSource = candidates[Math.min(candidateIndex, Math.max(candidates.length - 1, 0))] ?? fallback ?? "";
-  const pendingImageStyle = displayedSource && !loaded
-    ? {
-      backgroundImage: `url(${JSON.stringify(displayedSource)})`,
-      backgroundPosition: "center",
-      backgroundRepeat: "no-repeat",
-      backgroundSize: "contain",
-    }
-    : undefined;
 
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
       {...props}
-      style={{ ...props.style, ...pendingImageStyle }}
       src={currentSource}
       alt={alt ?? ""}
       loading={loading}
@@ -66,7 +56,6 @@ function MediaImage({ source, backupSource, fallback, alt, onError, onLoad, load
       data-loaded={loaded ? "true" : "false"}
       onLoad={(event) => {
         setLoaded(true);
-        setDisplayedSource(currentSource);
         onLoad?.(event);
       }}
       onError={(event) => {

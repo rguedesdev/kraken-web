@@ -64,6 +64,7 @@ function MangaChapter({
   const readerUserID = authenticatedUser?.id;
   const [isWide, setIsWide] = useState(false);
   const [pageAspectRatio, setPageAspectRatio] = useState(0.72);
+  const [pageAspectRatios, setPageAspectRatios] = useState<Record<number, number>>({});
   const [currentPage, setCurrentPage] = useState(0);
   const pageRequestID = useRef(0);
   const [scrollPageRatios, setScrollPageRatios] = useState<Record<number, number>>({});
@@ -80,6 +81,13 @@ function MangaChapter({
   const titleHref = mangaPath(chapter.mangaInfo);
   const progress = ((currentPage + 1) / pages.length) * 100;
   const visualProgress = direction === "rtl" ? 100 - progress : progress;
+
+  useEffect(() => {
+    const ratio = pageAspectRatios[currentPage];
+    if (!ratio) return;
+    setPageAspectRatio(ratio);
+    setIsWide(ratio > 0.8);
+  }, [currentPage, pageAspectRatios]);
 
   useEffect(() => {
     const updateViewportHeight = () => setViewportHeight(window.innerHeight);
@@ -578,10 +586,13 @@ function MangaChapter({
               fallback="/placeholders/ipfs-unavailable.svg"
               onLoad={(event) => {
                 if (!event.currentTarget.currentSrc.includes("ipfs-unavailable.svg")) reportPagesToReaderNode([index]);
-                if (index !== currentPage) return;
                 const ratio = event.currentTarget.naturalWidth / event.currentTarget.naturalHeight;
-                setPageAspectRatio(ratio);
-                setIsWide(ratio > 0.8);
+                if (!Number.isFinite(ratio) || ratio <= 0) return;
+                setPageAspectRatios((current) => current[index] === ratio ? current : { ...current, [index]: ratio });
+                if (index === currentPage) {
+                  setPageAspectRatio(ratio);
+                  setIsWide(ratio > 0.8);
+                }
               }}
               source={page}
               backupSource={chapter.telegramPages?.[index]}
