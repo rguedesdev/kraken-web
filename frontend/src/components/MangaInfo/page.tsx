@@ -138,11 +138,6 @@ function MangaInfo({
               {libraryError}
             </p>
           )}
-          {!authenticatedUser && (
-            <Link className={styles.libraryLogin} href="/signin">
-              Entre para usar sua biblioteca
-            </Link>
-          )}
           {firstChapterId && (
             <a
               className={styles.btnRead}

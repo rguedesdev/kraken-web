@@ -75,10 +75,8 @@
   outline-offset: 3px;
 }
 
-.btnAdd:disabled { cursor: wait; opacity: .7; }
+.btnAdd:disabled { opacity: .7; }
 .libraryError { margin: 6px 0 0; color: #93c5fd; font-size: .76rem; line-height: 1.4; }
-.libraryLogin { display: block; margin-top: 8px; color: #bfdbfe; font-size: .75rem; text-align: center; text-decoration: none; }
-.libraryLogin:hover { color: #fff; text-decoration: underline; }
 
 .btnRead:hover {
   border-color: #2563eb;
