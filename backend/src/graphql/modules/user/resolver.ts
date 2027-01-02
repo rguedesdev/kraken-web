@@ -6,11 +6,20 @@ import { WalletService } from "../wallet/service";
 import { changePassword, completeTwoFactorSignIn, confirmTwoFactorSetup, disableTwoFactor, beginTwoFactorSetup, requestPasswordReset, resetPassword } from "./security-service";
 
 function setSessionCookie(reply: any, token: string | null) {
+  const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
   const sharedDomain = process.env.NODE_ENV === "production" ? "; Domain=.krakenmangas.org" : "";
-  const value = token
-    ? `tako_auth_token=${encodeURIComponent(token)}; Max-Age=604800; Path=/${sharedDomain}; HttpOnly; SameSite=Lax${process.env.NODE_ENV === "production" ? "; Secure" : ""}`
-    : `tako_auth_token=; Max-Age=0; Path=/${sharedDomain}; HttpOnly; SameSite=Lax${process.env.NODE_ENV === "production" ? "; Secure" : ""}`;
-  reply.header("Set-Cookie", value);
+  const cookieValue = token ? encodeURIComponent(token) : "";
+  const maxAge = token ? "Max-Age=604800" : "Max-Age=0";
+
+  // The domain was added after some users already had an API-only cookie.
+  // Clear that old cookie on every auth response so the browser cannot send
+  // two cookies with the same name and make the backend choose a stale token.
+  const hostCookie = `tako_auth_token=${cookieValue}; ${maxAge}; Path=/; HttpOnly; SameSite=Lax${secure}`;
+  const sharedCookie = `tako_auth_token=${cookieValue}; ${maxAge}; Path=/; Domain=.krakenmangas.org; HttpOnly; SameSite=Lax${secure}`;
+  const cookies = sharedDomain
+    ? [token ? `tako_auth_token=; Max-Age=0; Path=/; HttpOnly; SameSite=Lax${secure}` : hostCookie, sharedCookie]
+    : [hostCookie];
+  reply.header("Set-Cookie", cookies);
 }
 
 const userResolvers = {
