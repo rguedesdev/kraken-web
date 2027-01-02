@@ -6,9 +6,10 @@ import { WalletService } from "../wallet/service";
 import { changePassword, completeTwoFactorSignIn, confirmTwoFactorSetup, disableTwoFactor, beginTwoFactorSetup, requestPasswordReset, resetPassword } from "./security-service";
 
 function setSessionCookie(reply: any, token: string | null) {
+  const sharedDomain = process.env.NODE_ENV === "production" ? "; Domain=.krakenmangas.org" : "";
   const value = token
-    ? `tako_auth_token=${encodeURIComponent(token)}; Max-Age=604800; Path=/; HttpOnly; SameSite=Lax${process.env.NODE_ENV === "production" ? "; Secure" : ""}`
-    : `tako_auth_token=; Max-Age=0; Path=/; HttpOnly; SameSite=Lax${process.env.NODE_ENV === "production" ? "; Secure" : ""}`;
+    ? `tako_auth_token=${encodeURIComponent(token)}; Max-Age=604800; Path=/${sharedDomain}; HttpOnly; SameSite=Lax${process.env.NODE_ENV === "production" ? "; Secure" : ""}`
+    : `tako_auth_token=; Max-Age=0; Path=/${sharedDomain}; HttpOnly; SameSite=Lax${process.env.NODE_ENV === "production" ? "; Secure" : ""}`;
   reply.header("Set-Cookie", value);
 }
 

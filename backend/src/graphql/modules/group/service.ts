@@ -122,10 +122,10 @@ class GroupService {
     };
   }
 
-  static async getMangas(groupId: string) {
+  static async getMangas(groupId: string, showAdultContent = false) {
     const [chapterIDs,relations]=await Promise.all([ChapterModel.distinct("manga",{group:groupId}),GroupMangaModel.find({group:groupId}).select("manga").lean()]);
     const mangaIDs=[...new Set([...chapterIDs.map(String),...relations.map(r=>String(r.manga))])];
-    const mangas = await MangaModel.find({ _id: { $in: mangaIDs } })
+    const mangas = await MangaModel.find({ _id: { $in: mangaIDs }, ...(showAdultContent ? {} : { isAdult: { $ne: true } }) })
       .sort({ title: 1 })
       .lean();
     return mangas.map((manga) => ({ ...manga, id: manga._id.toString(), isAdult: manga.isAdult === true }));
